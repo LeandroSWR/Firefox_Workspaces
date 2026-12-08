@@ -18,6 +18,7 @@ import { switchTo, moveTabsTo } from "./switcher.js";
 import { rebuildMenus, onMenuClicked } from "./menus.js";
 import * as ops from "./ops.js";
 import { runImport } from "./import-run.js";
+import { exportBackup, runRestore } from "./backup-run.js";
 import { ImportError } from "../lib/importer.js";
 
 async function init() {
@@ -83,25 +84,33 @@ const handlers = {
     delete: ({ id, mode, targetId }) => ops.deleteWs(id, { mode, targetId }),
     openEditor: (msg) => ops.openEditor(msg),
     setSettings: ({ settings }) => ops.setSettings(settings),
-    import: async ({ text, force }, sender) => {
-        const windowId =
-            sender.tab?.windowId ??
-            (await browser.windows.getLastFocused({ windowTypes: ["normal"] }))
-                .id;
-        try {
-            return await runImport(text, windowId, {
-                force,
-                onProgress: (done, total) =>
-                    browser.runtime
-                        .sendMessage({ type: "importProgress", done, total })
-                        .catch(() => {}),
-            });
-        } catch (err) {
-            if (err instanceof ImportError) return { error: err.message };
-            throw err;
-        }
-    },
+    import: ({ text, force }, sender) =>
+        withImportWindow(sender, (windowId, onProgress) =>
+            runImport(text, windowId, { force, onProgress }),
+        ),
+    exportBackup: () => exportBackup(),
+    restoreBackup: ({ text }, sender) =>
+        withImportWindow(sender, (windowId, onProgress) =>
+            runRestore(text, windowId, { onProgress }),
+        ),
 };
+
+// Tabs from an import or restore open in the options page's window; bad files become { error }.
+async function withImportWindow(sender, run) {
+    const windowId =
+        sender.tab?.windowId ??
+        (await browser.windows.getLastFocused({ windowTypes: ["normal"] })).id;
+    const onProgress = (done, total) =>
+        browser.runtime
+            .sendMessage({ type: "importProgress", done, total })
+            .catch(() => {});
+    try {
+        return await run(windowId, onProgress);
+    } catch (err) {
+        if (err instanceof ImportError) return { error: err.message };
+        throw err;
+    }
+}
 
 browser.runtime.onMessage.addListener((msg, sender) => {
     const fn = handlers[msg?.type];

@@ -67,15 +67,26 @@ export async function deleteWs(id, { mode = "move", targetId } = {}) {
     await commit();
 }
 
+const SETTING_KEYS = [
+    "unloadOnLeave",
+    "sidebarColor",
+    "showTabCount",
+    "tabCountCurrentOnly",
+    "workspaceShape",
+];
+
 export async function setSettings(partial) {
-    const clean = { ...partial };
+    // Only known keys, each validated (settings can also come from a backup file).
+    const clean = Object.fromEntries(
+        Object.entries(partial || {}).filter(([k]) => SETTING_KEYS.includes(k)),
+    );
     if (
         "sidebarColor" in clean &&
         clean.sidebarColor !== null &&
         !isHexColor(clean.sidebarColor)
     )
         delete clean.sidebarColor;
-    for (const k of ["showTabCount", "tabCountCurrentOnly"])
+    for (const k of ["unloadOnLeave", "showTabCount", "tabCountCurrentOnly"])
         if (k in clean) clean[k] = !!clean[k];
     if (
         "workspaceShape" in clean &&

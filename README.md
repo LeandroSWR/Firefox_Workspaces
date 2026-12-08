@@ -31,6 +31,10 @@ Alt+Shift+Down / Alt+Shift+Up switch to the next / previous workspace. Change th
 
 `about:addons` → Workspaces Strip → **Options** → pick the `.json` export.
 
+## Backup and restore
+
+Options (the gear at the top of the strip) → **Export backup** saves every workspace (name, icon, colors), its tabs and the settings to `workspaces-strip-backup-<date>.json`. **Restore from backup…** matches workspaces by id, then by name, creates the missing ones, and reopens tabs unloaded. Tabs already open in their workspace are skipped, so restoring twice doesn't duplicate anything. Backups contain your tab addresses: keep them private.
+
 ## Permanent install (self-signed)
 
 Firefox only keeps signed add-ons installed. Mozilla signs private add-ons for free:

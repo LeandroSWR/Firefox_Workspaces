@@ -44,6 +44,27 @@
         </section>
 
         <section>
+            <h2>Backup</h2>
+            <p>
+                Save all workspaces, their tabs and these settings to a file,
+                or restore from one. Restoring adds what's missing: tabs
+                already open in their workspace aren't duplicated.
+            </p>
+            <div class="setting">
+                <button type="button" id="export">Export backup</button>
+                <button type="button" id="restore">Restore from backup…</button>
+                <input
+                    type="file"
+                    id="restore-file"
+                    accept=".json,application/json"
+                    hidden
+                />
+            </div>
+            <progress id="backup-progress" hidden></progress>
+            <div id="backup-result" class="result"></div>
+        </section>
+
+        <section>
             <h2>Import from Tab Session Manager</h2>
             <p>
                 Pick a <code>.json</code> export. Tabs open unloaded in this
@@ -51,7 +72,7 @@
             </p>
             <input type="file" id="file" accept=".json,application/json" />
             <progress id="progress" hidden></progress>
-            <div id="result"></div>
+            <div id="result" class="result"></div>
         </section>
 
         <script type="module" src="options.js"></script>

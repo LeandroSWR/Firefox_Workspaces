@@ -35,36 +35,45 @@ export async function runImport(
     await rebuildMenus();
 
     const skipped = plan.skipped.map((s) => ({ ...s, reason: NOT_ALLOWED }));
-    let created = 0;
-    for (let i = 0; i < plan.tabs.length; i++) {
-        const row = plan.tabs[i];
-        const ws = idByName.get(row.workspaceName);
-        try {
-            const props = {
-                windowId,
-                url: row.url,
-                active: false,
-                discarded: true,
-            };
-            if (row.title) props.title = row.title;
-            const tab = await browser.tabs.create(props);
-            upsertTab(tab, ws).claimed = true; // onTabCreated must not reassign it
-            setTabWs(tab.id, ws);
-            created++;
-        } catch (err) {
-            skipped.push({ ...row, reason: String(err?.message || err) });
-        }
-        if (i % 10 === 0 || i === plan.tabs.length - 1)
-            onProgress(i + 1, plan.tabs.length);
-        if (i % 50 === 49) await applyVisibility(windowId); // keep the tab bar from filling up mid-import
-    }
+    const rows = plan.tabs.map((row) => ({ ...row, ws: idByName.get(row.workspaceName) }));
+    const created = await openTabs(windowId, rows, skipped, onProgress);
 
     state.importedSessions = [
         ...new Set([...state.importedSessions, ...plan.fingerprints]),
     ];
     await saveImportedSessions(state.importedSessions);
+    await finishOpening(windowId);
+    return { created, workspaces: plan.workspaces.length, skipped };
+}
+
+// Opens rows ({ url, title, ws, pinned? }) as unloaded tabs in their workspaces. Failures go to skipped.
+// Pinned tabs can't be created unloaded, so those load. Returns how many tabs were created.
+export async function openTabs(windowId, rows, skipped, onProgress = () => {}) {
+    let created = 0;
+    for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        try {
+            const props = { windowId, url: row.url, active: false };
+            if (row.pinned) props.pinned = true;
+            else {
+                props.discarded = true;
+                if (row.title) props.title = row.title;
+            }
+            const tab = await browser.tabs.create(props);
+            upsertTab(tab, row.ws).claimed = true; // onTabCreated must not reassign it
+            setTabWs(tab.id, row.ws);
+            created++;
+        } catch (err) {
+            skipped.push({ ...row, reason: String(err?.message || err) });
+        }
+        if (i % 10 === 0 || i === rows.length - 1) onProgress(i + 1, rows.length);
+        if (i % 50 === 49) await applyVisibility(windowId); // keep the tab bar from filling up mid-import
+    }
+    return created;
+}
+
+export async function finishOpening(windowId) {
     await applyVisibility(windowId);
     updateSuccession(windowId);
     notifyChanged();
-    return { created, workspaces: plan.workspaces.length, skipped };
 }

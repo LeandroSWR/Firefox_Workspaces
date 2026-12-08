@@ -55,12 +55,84 @@ document.getElementById('sidebar-theme').addEventListener('click', () => {
   clearTimeout(colorTimer);
   saveSidebarColor(null);
 });
+// Import and restore share one progress message; it goes to whichever bar is running.
+let activeProgress = progress;
 browser.runtime.onMessage.addListener((msg) => {
   if (msg?.type !== 'importProgress') return;
-  progress.max = msg.total;
-  progress.value = msg.done;
+  activeProgress.max = msg.total;
+  activeProgress.value = msg.done;
 });
 
+async function withProgress(bar, out, message) {
+  out.textContent = '';
+  activeProgress = bar;
+  bar.hidden = false;
+  bar.removeAttribute('value');
+  try {
+    return await browser.runtime.sendMessage(message);
+  } finally {
+    bar.hidden = true;
+  }
+}
+
+function listSkipped(out, skipped) {
+  if (!skipped.length) return;
+  const list = document.createElement('ul');
+  for (const sk of skipped) {
+    const li = document.createElement('li');
+    li.textContent = `[${sk.workspaceName}] ${sk.title || '(no title)'} — ${sk.url} (${sk.reason})`;
+    list.append(li);
+  }
+  out.append(list);
+}
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// --- Backup ---
+const backupProgress = document.getElementById('backup-progress');
+const backupResult = document.getElementById('backup-result');
+const restoreFile = document.getElementById('restore-file');
+
+document.getElementById('export').addEventListener('click', async () => {
+  const data = await browser.runtime.sendMessage({ type: 'exportBackup' });
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `workspaces-strip-backup-${data.exportedAt.slice(0, 10)}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  backupResult.textContent = `Exported ${plural(data.workspaces.length, 'workspace')} and ${plural(data.tabs.length, 'tab')}.`;
+});
+
+document.getElementById('restore').addEventListener('click', () => restoreFile.click());
+restoreFile.addEventListener('change', async () => {
+  const f = restoreFile.files[0];
+  restoreFile.value = '';
+  if (!f) return;
+  const text = await f.text();
+  if (!confirm('Restore this backup? Missing workspaces and tabs are added (unloaded). Workspace names, icons and colors, and these settings, are set from the backup.')) return;
+  const r = await withProgress(backupProgress, backupResult, { type: 'restoreBackup', text });
+  if (r?.error) { backupResult.textContent = r.error; return; }
+  sessionStorage.setItem('restoreResult', JSON.stringify(r));
+  location.reload(); // the settings above now come from the backup
+});
+
+function showRestoreResult(r) {
+  const parts = [`${r.created} tabs restored in ${r.workspaces} workspaces (${r.added} new)`];
+  if (r.alreadyOpen) parts.push(`${r.alreadyOpen} already open`);
+  parts.push(`${r.skipped.length} skipped`);
+  backupResult.textContent = parts.join(', ') + '.';
+  listSkipped(backupResult, r.skipped);
+}
+const savedRestore = sessionStorage.getItem('restoreResult');
+if (savedRestore) {
+  sessionStorage.removeItem('restoreResult');
+  showRestoreResult(JSON.parse(savedRestore));
+}
+
+// --- Tab Session Manager import ---
 file.addEventListener('change', async () => {
   const f = file.files[0];
   if (f) await run(await f.text(), false);
@@ -68,12 +140,7 @@ file.addEventListener('change', async () => {
 });
 
 async function run(text, force) {
-  result.textContent = '';
-  progress.hidden = false;
-  progress.removeAttribute('value');
-  const r = await browser.runtime.sendMessage({ type: 'import', text, force });
-  progress.hidden = true;
-
+  const r = await withProgress(progress, result, { type: 'import', text, force });
   if (r?.error) { result.textContent = r.error; return; }
   if (r?.needsConfirm) {
     if (confirm('This session was already imported. Import it again? Its tabs will be duplicated.')) return run(text, true);
@@ -81,13 +148,5 @@ async function run(text, force) {
     return;
   }
   result.textContent = `${r.created} tabs in ${r.workspaces} workspaces, ${r.skipped.length} skipped.`;
-  if (r.skipped.length) {
-    const list = document.createElement('ul');
-    for (const sk of r.skipped) {
-      const li = document.createElement('li');
-      li.textContent = `[${sk.workspaceName}] ${sk.title || '(no title)'} — ${sk.url} (${sk.reason})`;
-      list.append(li);
-    }
-    result.append(list);
-  }
+  listSkipped(result, r.skipped);
 }
