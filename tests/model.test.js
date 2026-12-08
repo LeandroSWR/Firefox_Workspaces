@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   PALETTE, makeId, defaultIcon, createWorkspace, updateWorkspace,
   moveWorkspaceBefore, deleteWorkspace, neighbourOf, stepWorkspace,
-  pickMostRecent, isKnown,
+  pickMostRecent, isKnown, iconColorOf,
 } from '../src/lib/model.js';
 
 const three = () => [
@@ -82,4 +82,28 @@ test('pickMostRecent returns the tab with the highest lastAccessed', () => {
 test('isKnown', () => {
   assert.equal(isKnown(three(), 'b'), true);
   assert.equal(isKnown(three(), undefined), false);
+});
+
+test('updateWorkspace accepts a transparent circle and a separate icon color', () => {
+  const list = updateWorkspace(three(), 'a', { color: 'transparent', iconColor: '#46a758' });
+  assert.equal(list[0].color, 'transparent');
+  assert.equal(list[0].iconColor, '#46a758');
+  const bad = updateWorkspace(list, 'a', { color: 'red', iconColor: 'transparent' });
+  assert.equal(bad[0].color, 'transparent');
+  assert.equal(bad[0].iconColor, '#46a758');
+});
+
+test('updateWorkspace accepts known preset icons only', () => {
+  assert.equal(updateWorkspace(three(), 'a', { icon: 'lucide:star' })[0].icon, 'lucide:star');
+  assert.equal(updateWorkspace(three(), 'a', { icon: 'lucide:nope' })[0].icon, 'A');
+});
+
+test('updateWorkspace allows emoji sequences up to 16 code points', () => {
+  assert.equal(updateWorkspace(three(), 'a', { icon: 'x'.repeat(17) })[0].icon, 'A');
+  assert.equal(updateWorkspace(three(), 'a', { icon: '👩‍❤️‍💋‍👨' })[0].icon, '👩‍❤️‍💋‍👨');
+});
+
+test('iconColorOf defaults to white for older workspaces', () => {
+  assert.equal(iconColorOf(three()[0]), '#ffffff');
+  assert.equal(iconColorOf({ iconColor: '#123abc' }), '#123abc');
 });

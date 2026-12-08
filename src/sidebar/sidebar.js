@@ -1,4 +1,6 @@
 // The strip: renders workspaces for this window and forwards clicks to the background.
+import { drawWorkspace } from '../lib/render-icon.js';
+
 const strip = document.getElementById('strip');
 const addButton = document.getElementById('add');
 const { id: windowId } = await browser.windows.getCurrent();
@@ -16,8 +18,7 @@ function render({ workspaces, current, counts }) {
   strip.replaceChildren(...workspaces.map((ws) => {
     const b = document.createElement('button');
     b.className = 'ws' + (ws.id === current ? ' current' : '');
-    b.style.backgroundColor = ws.color;
-    b.textContent = ws.icon;
+    drawWorkspace(b, ws);
     const n = counts[ws.id] || 0;
     b.title = `${ws.name} — ${n} tab${n === 1 ? '' : 's'}`;
     b.draggable = true;

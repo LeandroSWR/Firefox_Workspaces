@@ -44,3 +44,7 @@ Firefox only keeps signed add-ons installed. Mozilla signs private add-ons for f
 ## Credits
 
 Tab-hiding approach informed by Sidebery (MIT, © 2018 mbnuqw). No Sidebery code is included.
+Workspace icons from [Lucide](https://lucide.dev) (ISC); emoji names from Unicode's emoji data.
+See `THIRD_PARTY_NOTICES.md`.
+
+To refresh the emoji list: replace `tools/emoji-test.txt` and run `npm run build:emoji`.

@@ -11,9 +11,9 @@ async function commit() {
   notifyChanged();
 }
 
-export async function createWs(windowId, { name, icon, color } = {}) {
+export async function createWs(windowId, { name, icon, color, iconColor } = {}) {
   const id = makeId();
-  state.workspaces = updateWorkspace(createWorkspace(state.workspaces, name, id), id, { icon, color });
+  state.workspaces = updateWorkspace(createWorkspace(state.workspaces, name, id), id, { icon, color, iconColor });
   await commit();
   if (windowId != null) await switchTo(windowId, id);
   return id;
@@ -54,7 +54,7 @@ export async function openEditor({ mode, id, windowId }) {
   await browser.windows.create({
     type: 'popup',
     url: browser.runtime.getURL('edit/edit.html?' + params),
-    width: 380,
-    height: mode === 'delete' ? 260 : 360,
+    width: 400,
+    height: mode === 'delete' ? 260 : 540,
   });
 }

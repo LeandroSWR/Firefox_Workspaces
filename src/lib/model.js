@@ -1,4 +1,5 @@
 // Pure workspace-list operations. No browser APIs here: unit-tested with node --test.
+import { isPresetIcon } from './icons.js';
 
 export const PALETTE = [
   '#e5484d', '#f76b15', '#ffc53d', '#46a758', '#12a594',
@@ -6,6 +7,19 @@ export const PALETTE = [
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;
+
+export const DEFAULT_ICON_COLOR = '#ffffff';
+const MAX_ICON_CODE_POINTS = 16; // room for ZWJ emoji sequences
+
+const validCircle = (c) => c === 'transparent' || HEX.test(c || '');
+
+function validIcon(icon) {
+  if (!icon) return false;
+  if (icon.startsWith('lucide:')) return isPresetIcon(icon);
+  return Array.from(icon).length <= MAX_ICON_CODE_POINTS;
+}
+
+export const iconColorOf = (ws) => (HEX.test(ws?.iconColor || '') ? ws.iconColor : DEFAULT_ICON_COLOR);
 
 export function makeId() {
   return 'ws-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -22,17 +36,19 @@ export function createWorkspace(list, name, id = makeId()) {
   return [...list, ws];
 }
 
-export function updateWorkspace(list, id, { name, icon, color } = {}) {
+export function updateWorkspace(list, id, { name, icon, color, iconColor } = {}) {
   return list.map((w) => {
     if (w.id !== id) return w;
     const n = (name || '').trim();
     const i = (icon || '').trim();
-    return {
+    const next = {
       ...w,
       name: n || w.name,
-      icon: i || w.icon,
-      color: HEX.test(color || '') ? color : w.color,
+      icon: validIcon(i) ? i : w.icon,
+      color: validCircle(color) ? color : w.color,
     };
+    if (HEX.test(iconColor || '')) next.iconColor = iconColor; // absent stays absent (reads as white)
+    return next;
   });
 }
 

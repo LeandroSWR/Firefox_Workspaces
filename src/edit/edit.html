@@ -8,13 +8,20 @@
 <body>
   <form id="edit" hidden>
     <h1 id="edit-title">Workspace</h1>
-    <label>Name <input id="name" required maxlength="40" autocomplete="off"></label>
-    <label>Icon <input id="icon" maxlength="8" placeholder="Letter or emoji" autocomplete="off"></label>
-    <div id="swatches"></div>
-    <label class="inline">Custom color <input id="color" type="color"></label>
+    <h2>Icon</h2>
+    <div id="icons" class="tiles"></div>
+    <h2>Circle</h2>
+    <div id="circle-colors" class="swatches"></div>
+    <h2>Icon color</h2>
+    <div id="icon-colors" class="swatches"></div>
+    <h2>Name</h2>
+    <div class="name-row">
+      <span id="preview" class="circle"></span>
+      <input id="name" required maxlength="40" autocomplete="off">
+    </div>
     <div class="row">
       <button type="button" class="cancel">Cancel</button>
-      <button type="submit">Save</button>
+      <button type="submit" class="primary">Save</button>
     </div>
   </form>
 
@@ -30,6 +37,17 @@
       <button type="submit" id="confirm-delete" class="danger">Delete</button>
     </div>
   </form>
+
+  <div id="picker" hidden>
+    <div class="panel">
+      <div class="picker-head">
+        <input id="emoji-search" type="search" placeholder="Search" autocomplete="off">
+        <button type="button" id="emoji-close" title="Close (Esc)" aria-label="Close">✕</button>
+      </div>
+      <nav id="emoji-tabs"></nav>
+      <div id="emoji-grid"></div>
+    </div>
+  </div>
 
   <script type="module" src="edit.js"></script>
 </body>
