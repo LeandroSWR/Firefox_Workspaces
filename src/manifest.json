@@ -1,0 +1,23 @@
+{
+  "manifest_version": 2,
+  "name": "Workspaces Strip",
+  "version": "0.1.0",
+  "description": "Opera-style workspaces in a slim sidebar strip; the tab bar shows only the current workspace.",
+  "browser_specific_settings": {
+    "gecko": { "id": "workspaces-strip@bport.local", "strict_min_version": "128.0" }
+  },
+  "permissions": ["tabs", "tabHide", "sessions", "storage", "menus", "menus.overrideContext"],
+  "background": { "page": "background/background.html" },
+  "icons": { "48": "icons/strip.svg", "96": "icons/strip.svg" },
+  "sidebar_action": {
+    "default_title": "Workspaces",
+    "default_panel": "sidebar/sidebar.html",
+    "default_icon": "icons/strip.svg",
+    "open_at_install": true
+  },
+  "options_ui": { "page": "options/options.html", "open_in_tab": true },
+  "commands": {
+    "next-workspace": { "suggested_key": { "default": "Alt+Shift+Down" }, "description": "Next workspace" },
+    "prev-workspace": { "suggested_key": { "default": "Alt+Shift+Up" }, "description": "Previous workspace" }
+  }
+}

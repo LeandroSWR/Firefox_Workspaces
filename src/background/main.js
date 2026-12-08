@@ -1,0 +1,70 @@
+// Entry point: init, deferred event wiring (events wait for reconcile), messages, commands.
+import { state, countsByWs } from './state.js';
+import { loadAll, saveWorkspaces } from './store.js';
+import { createWorkspace, stepWorkspace } from '../lib/model.js';
+import {
+  reconcile, onTabCreated, onTabActivated, onTabUpdated, onTabRemoved, onTabAttached,
+  onTabDetached, onWindowCreated, onWindowRemoved, onWindowFocusChanged,
+} from './events.js';
+import { switchTo, moveTabsTo } from './switcher.js';
+import { rebuildMenus, onMenuClicked } from './menus.js';
+import * as ops from './ops.js';
+
+async function init() {
+  Object.assign(state, await loadAll());
+  if (!state.workspaces.length) {
+    state.workspaces = createWorkspace([], 'Main');
+    await saveWorkspaces(state.workspaces);
+  }
+  await rebuildMenus();
+  await reconcile();
+}
+
+const ready = init();
+
+// Events that arrive before reconcile finishes are queued (in order) behind `ready`.
+const after = (fn) => (...args) =>
+  ready.then(() => fn(...args)).catch((err) => console.error('[workspaces-strip]', err));
+
+browser.tabs.onCreated.addListener(after(onTabCreated));
+browser.tabs.onActivated.addListener(after(onTabActivated));
+browser.tabs.onUpdated.addListener(after(onTabUpdated), { properties: ['hidden', 'pinned', 'audible', 'discarded'] });
+browser.tabs.onRemoved.addListener(after(onTabRemoved));
+browser.tabs.onAttached.addListener(after(onTabAttached));
+browser.tabs.onDetached.addListener(after(onTabDetached));
+browser.windows.onCreated.addListener(after(onWindowCreated));
+browser.windows.onRemoved.addListener(after(onWindowRemoved));
+browser.windows.onFocusChanged.addListener(after(onWindowFocusChanged));
+browser.menus.onClicked.addListener(after(onMenuClicked));
+
+browser.commands.onCommand.addListener(after(async (command) => {
+  const win = await browser.windows.getLastFocused({ windowTypes: ['normal'] });
+  const next = stepWorkspace(state.workspaces, state.windowWs.get(win.id), command === 'next-workspace' ? 1 : -1);
+  if (next) await switchTo(win.id, next);
+}));
+
+const handlers = {
+  getState: ({ windowId }) => ({
+    workspaces: state.workspaces,
+    current: state.windowWs.get(windowId) ?? null,
+    counts: countsByWs(),
+    settings: state.settings,
+  }),
+  switch: ({ windowId, id }) => switchTo(windowId, id),
+  create: ({ windowId, name, icon, color }) => ops.createWs(windowId, { name, icon, color }),
+  update: ({ id, name, icon, color }) => ops.updateWs(id, { name, icon, color }),
+  reorder: ({ id, beforeId }) => ops.reorderWs(id, beforeId),
+  delete: ({ id, mode, targetId }) => ops.deleteWs(id, { mode, targetId }),
+  openEditor: (msg) => ops.openEditor(msg),
+  setSettings: ({ settings }) => ops.setSettings(settings),
+  // Task 6 adds: import
+};
+
+browser.runtime.onMessage.addListener((msg, sender) => {
+  const fn = handlers[msg?.type];
+  if (!fn) return undefined; // e.g. our own 'changed' broadcasts
+  return ready.then(() => fn(msg, sender));
+});
+
+// Handy for manual testing from the background console (about:debugging → Inspect).
+globalThis.wsDebug = { state, switchTo, moveTabsTo, ops };

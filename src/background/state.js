@@ -1,0 +1,54 @@
+// In-memory model of workspaces, settings, tabs and windows. Source of truth for every decision.
+import { isKnown } from '../lib/model.js';
+
+export const state = {
+  workspaces: [],
+  settings: { unloadOnLeave: true },
+  importedSessions: [],
+  tabs: new Map(),     // tabId -> { id, windowId, ws, hidden, pinned, audible, discarded, active, lastAccessed, claimed }
+  windowWs: new Map(), // windowId -> current workspace id (normal windows only)
+  lastFocusedWindow: null,
+};
+
+export const knownWs = (id) => isKnown(state.workspaces, id);
+export const firstWs = () => state.workspaces[0]?.id ?? null;
+
+export function upsertTab(tab, ws) {
+  const prev = state.tabs.get(tab.id);
+  const entry = {
+    id: tab.id,
+    windowId: tab.windowId,
+    ws,
+    hidden: !!tab.hidden,
+    pinned: !!tab.pinned,
+    audible: !!tab.audible,
+    discarded: !!tab.discarded,
+    active: !!tab.active,
+    lastAccessed: tab.lastAccessed || 0,
+    claimed: prev?.claimed || false,
+  };
+  state.tabs.set(tab.id, entry);
+  return entry;
+}
+
+export function tabsInWindow(windowId) {
+  const out = [];
+  for (const t of state.tabs.values()) if (t.windowId === windowId) out.push(t);
+  return out;
+}
+
+export const tabsOfWs = (windowId, ws) => tabsInWindow(windowId).filter((t) => t.ws === ws);
+
+export function countsByWs() {
+  const counts = {};
+  for (const t of state.tabs.values()) counts[t.ws] = (counts[t.ws] || 0) + 1;
+  return counts;
+}
+
+let notifyTimer = null;
+export function notifyChanged() {
+  clearTimeout(notifyTimer);
+  notifyTimer = setTimeout(() => {
+    browser.runtime.sendMessage({ type: 'changed' }).catch(() => {}); // no listener open is fine
+  }, 50);
+}
