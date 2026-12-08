@@ -1,0 +1,46 @@
+# Workspaces Strip
+
+Opera-style workspaces for Firefox: a slim strip of workspace icons on the left, and the
+normal tab bar on top showing only the current workspace's tabs.
+
+## Develop
+
+- Tests: `npm test` (Node 22+, no dependencies).
+- Load in Firefox: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** →
+  `src/manifest.json`. Temporary add-ons are removed when Firefox closes.
+- Background console: **Inspect** on the add-on; `wsDebug` exposes state and helpers.
+
+## Slim strip setup
+
+1. Settings → General → Browser layout: keep **Horizontal tabs**, untick **Show sidebar**
+   (Firefox's own icon strip).
+2. `about:config` → `toolkit.legacyUserProfileCustomizations.stylesheets` → `true`.
+3. `about:support` → Profile Folder → **Open Folder**. Create a `chrome` folder there and
+   copy `userChrome/userChrome.css` into it (append if you already have one).
+4. Restart Firefox, open the Workspaces sidebar (toolbar icon or View → Sidebar).
+
+If the sidebar isn't narrowed, Firefox may have renamed its sidebar elements: open the
+Browser Toolbox (Ctrl+Alt+Shift+I), inspect the sidebar, and adjust the selectors.
+
+## Shortcuts
+
+Alt+Shift+Down / Alt+Shift+Up switch to the next / previous workspace. Change them in
+`about:addons` → ⚙ → **Manage Extension Shortcuts**.
+
+## Import from Opera (Tab Session Manager)
+
+`about:addons` → Workspaces Strip → **Options** → pick the `.json` export.
+
+## Permanent install (self-signed)
+
+Firefox only keeps signed add-ons installed. Mozilla signs private add-ons for free:
+
+1. Zip the **contents** of `src/` (manifest.json at the zip root).
+2. https://addons.mozilla.org/developers/ → **Submit a New Add-on** → **On your own**
+   (unlisted) → upload the zip. Signing is automatic and usually takes minutes.
+3. Download the signed `.xpi` and open it in Firefox to install.
+4. For each update, bump `version` in `src/manifest.json` and repeat.
+
+## Credits
+
+Tab-hiding approach informed by Sidebery (MIT, © 2018 mbnuqw). No Sidebery code is included.

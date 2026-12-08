@@ -1,0 +1,18 @@
+/* Workspaces Strip: make its sidebar a slim 48px column without a header.
+   Requires about:config  toolkit.legacyUserProfileCustomizations.stylesheets = true
+   Copy into <your Firefox profile>/chrome/userChrome.css and restart Firefox.
+   The sidebarcommand value is derived from the extension id workspaces-strip@bport.local. */
+
+#sidebar-box[sidebarcommand^="workspaces-strip_bport_local"] {
+  min-width: 48px !important;
+  max-width: 48px !important;
+  width: 48px !important;
+}
+
+#sidebar-box[sidebarcommand^="workspaces-strip_bport_local"] #sidebar-header {
+  display: none !important;
+}
+
+#sidebar-box[sidebarcommand^="workspaces-strip_bport_local"] ~ #sidebar-splitter {
+  display: none !important;
+}
