@@ -1,18 +1,25 @@
-/* Workspaces Strip: make its sidebar a slim 48px column without a header.
+/* Workspaces Strip: make its sidebar a slim 48px column without a header or close button.
    Requires about:config  toolkit.legacyUserProfileCustomizations.stylesheets = true
    Copy into <your Firefox profile>/chrome/userChrome.css and restart Firefox.
-   The sidebarcommand value is derived from the extension id workspaces-strip@bport.local. */
 
-#sidebar-box[sidebarcommand^="workspaces-strip_bport_local"] {
+   Firefox 162's sidebar no longer marks #sidebar-box with the open panel's id. When an
+   extension panel is open, Firefox puts that extension's sidebar icon URL into the inline
+   style of #sidebar-switcher-target, so "/icons/strip.svg" identifies this extension's panel.
+   If you rename the icon in src/manifest.json, update the selector below. */
+
+#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"]) {
   min-width: 48px !important;
   max-width: 48px !important;
   width: 48px !important;
 }
 
-#sidebar-box[sidebarcommand^="workspaces-strip_bport_local"] #sidebar-header {
+/* The new-style header (title + ✕) and the old-style one. */
+#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"]) #sidebar-panel-header,
+#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"]) #sidebar-header {
   display: none !important;
 }
 
-#sidebar-box[sidebarcommand^="workspaces-strip_bport_local"] ~ #sidebar-splitter {
+/* The drag handle that would let the strip be widened again. */
+#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"]) + #sidebar-splitter {
   display: none !important;
 }
