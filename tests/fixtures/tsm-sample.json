@@ -7,15 +7,55 @@
     "windowsNumber": 2,
     "windows": {
       "11": {
-        "101": { "index": 1, "url": "https://example.com/a2", "title": "A2", "workspaceId": 0, "workspaceName": "Workspace 1" },
-        "100": { "index": 0, "url": "https://example.com/a1", "title": "A1", "workspaceId": 0, "workspaceName": "Workspace 1" }
+        "101": {
+          "index": 1,
+          "url": "https://example.com/a2",
+          "title": "A2",
+          "workspaceId": 0,
+          "workspaceName": "Workspace 1"
+        },
+        "100": {
+          "index": 0,
+          "url": "https://example.com/a1",
+          "title": "A1",
+          "workspaceId": 0,
+          "workspaceName": "Workspace 1"
+        }
       },
       "22": {
-        "200": { "index": 0, "url": "https://music.example/1", "title": "M1", "workspaceId": 4, "workspaceName": "Music" },
-        "201": { "index": 1, "url": "https://tiktok.example/1", "title": "T1", "workspaceId": 1, "workspaceName": "TikTok" },
-        "202": { "index": 2, "url": "https://example.com/b1", "title": "B1", "workspaceId": 0, "workspaceName": "Workspace 1" },
-        "203": { "index": 3, "url": "about:config", "title": "Config", "workspaceId": 4, "workspaceName": "Music" },
-        "204": { "index": 4, "url": "https://plain.example/", "title": "Plain" }
+        "200": {
+          "index": 0,
+          "url": "https://music.example/1",
+          "title": "M1",
+          "workspaceId": 4,
+          "workspaceName": "Music"
+        },
+        "201": {
+          "index": 1,
+          "url": "https://tiktok.example/1",
+          "title": "T1",
+          "workspaceId": 1,
+          "workspaceName": "TikTok"
+        },
+        "202": {
+          "index": 2,
+          "url": "https://example.com/b1",
+          "title": "B1",
+          "workspaceId": 0,
+          "workspaceName": "Workspace 1"
+        },
+        "203": {
+          "index": 3,
+          "url": "about:config",
+          "title": "Config",
+          "workspaceId": 4,
+          "workspaceName": "Music"
+        },
+        "204": {
+          "index": 4,
+          "url": "https://plain.example/",
+          "title": "Plain"
+        }
       }
     }
   }

@@ -27,6 +27,12 @@ tabCount.addEventListener('change', () => {
 tabCountCurrent.addEventListener('change', () =>
   browser.runtime.sendMessage({ type: 'setSettings', settings: { tabCountCurrentOnly: tabCountCurrent.checked } }));
 
+for (const radio of document.querySelectorAll('input[name=shape]')) {
+  radio.checked = radio.value === (s.settings.workspaceShape || 'circle');
+  radio.addEventListener('change', () =>
+    browser.runtime.sendMessage({ type: 'setSettings', settings: { workspaceShape: radio.value } }));
+}
+
 // Sidebar color: null follows the Firefox theme. Saved shortly after the picker stops moving.
 const sidebarColor = document.getElementById('sidebar-color');
 const sidebarNote = document.getElementById('sidebar-note');

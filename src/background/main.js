@@ -1,36 +1,50 @@
 // Entry point: init, deferred event wiring (events wait for reconcile), messages, commands.
-import { state, countsByWs } from './state.js';
-import { loadAll, saveWorkspaces } from './store.js';
-import { createWorkspace, stepWorkspace } from '../lib/model.js';
+import { state, countsByWs } from "./state.js";
+import { loadAll, saveWorkspaces } from "./store.js";
+import { createWorkspace, stepWorkspace } from "../lib/model.js";
 import {
-  reconcile, onTabCreated, onTabActivated, onTabUpdated, onTabRemoved, onTabAttached,
-  onTabDetached, onWindowCreated, onWindowRemoved, onWindowFocusChanged,
-} from './events.js';
-import { switchTo, moveTabsTo } from './switcher.js';
-import { rebuildMenus, onMenuClicked } from './menus.js';
-import * as ops from './ops.js';
-import { runImport } from './import-run.js';
-import { ImportError } from '../lib/importer.js';
+    reconcile,
+    onTabCreated,
+    onTabActivated,
+    onTabUpdated,
+    onTabRemoved,
+    onTabAttached,
+    onTabDetached,
+    onWindowCreated,
+    onWindowRemoved,
+    onWindowFocusChanged,
+} from "./events.js";
+import { switchTo, moveTabsTo } from "./switcher.js";
+import { rebuildMenus, onMenuClicked } from "./menus.js";
+import * as ops from "./ops.js";
+import { runImport } from "./import-run.js";
+import { ImportError } from "../lib/importer.js";
 
 async function init() {
-  Object.assign(state, await loadAll());
-  if (!state.workspaces.length) {
-    state.workspaces = createWorkspace([], 'Main');
-    await saveWorkspaces(state.workspaces);
-  }
-  await rebuildMenus();
-  await reconcile();
+    Object.assign(state, await loadAll());
+    if (!state.workspaces.length) {
+        state.workspaces = createWorkspace([], "Main");
+        await saveWorkspaces(state.workspaces);
+    }
+    await rebuildMenus();
+    await reconcile();
 }
 
 const ready = init();
 
 // Events that arrive before reconcile finishes are queued (in order) behind `ready`.
-const after = (fn) => (...args) =>
-  ready.then(() => fn(...args)).catch((err) => console.error('[workspaces-strip]', err));
+const after =
+    (fn) =>
+    (...args) =>
+        ready
+            .then(() => fn(...args))
+            .catch((err) => console.error("[workspaces-strip]", err));
 
 browser.tabs.onCreated.addListener(after(onTabCreated));
 browser.tabs.onActivated.addListener(after(onTabActivated));
-browser.tabs.onUpdated.addListener(after(onTabUpdated), { properties: ['hidden', 'pinned', 'audible', 'discarded'] });
+browser.tabs.onUpdated.addListener(after(onTabUpdated), {
+    properties: ["hidden", "pinned", "audible", "discarded"],
+});
 browser.tabs.onRemoved.addListener(after(onTabRemoved));
 browser.tabs.onAttached.addListener(after(onTabAttached));
 browser.tabs.onDetached.addListener(after(onTabDetached));
@@ -39,44 +53,60 @@ browser.windows.onRemoved.addListener(after(onWindowRemoved));
 browser.windows.onFocusChanged.addListener(after(onWindowFocusChanged));
 browser.menus.onClicked.addListener(after(onMenuClicked));
 
-browser.commands.onCommand.addListener(after(async (command) => {
-  const win = await browser.windows.getLastFocused({ windowTypes: ['normal'] });
-  const next = stepWorkspace(state.workspaces, state.windowWs.get(win.id), command === 'next-workspace' ? 1 : -1);
-  if (next) await switchTo(win.id, next);
-}));
+browser.commands.onCommand.addListener(
+    after(async (command) => {
+        const win = await browser.windows.getLastFocused({
+            windowTypes: ["normal"],
+        });
+        const next = stepWorkspace(
+            state.workspaces,
+            state.windowWs.get(win.id),
+            command === "next-workspace" ? 1 : -1,
+        );
+        if (next) await switchTo(win.id, next);
+    }),
+);
 
 const handlers = {
-  getState: ({ windowId }) => ({
-    workspaces: state.workspaces,
-    current: state.windowWs.get(windowId) ?? null,
-    counts: countsByWs(),
-    settings: state.settings,
-  }),
-  switch: ({ windowId, id }) => switchTo(windowId, id),
-  create: ({ windowId, name, icon, color, iconColor }) => ops.createWs(windowId, { name, icon, color, iconColor }),
-  update: ({ id, name, icon, color, iconColor }) => ops.updateWs(id, { name, icon, color, iconColor }),
-  reorder: ({ id, beforeId }) => ops.reorderWs(id, beforeId),
-  delete: ({ id, mode, targetId }) => ops.deleteWs(id, { mode, targetId }),
-  openEditor: (msg) => ops.openEditor(msg),
-  setSettings: ({ settings }) => ops.setSettings(settings),
-  import: async ({ text, force }, sender) => {
-    const windowId = sender.tab?.windowId ?? (await browser.windows.getLastFocused({ windowTypes: ['normal'] })).id;
-    try {
-      return await runImport(text, windowId, {
-        force,
-        onProgress: (done, total) => browser.runtime.sendMessage({ type: 'importProgress', done, total }).catch(() => {}),
-      });
-    } catch (err) {
-      if (err instanceof ImportError) return { error: err.message };
-      throw err;
-    }
-  },
+    getState: ({ windowId }) => ({
+        workspaces: state.workspaces,
+        current: state.windowWs.get(windowId) ?? null,
+        counts: countsByWs(),
+        settings: state.settings,
+    }),
+    switch: ({ windowId, id }) => switchTo(windowId, id),
+    create: ({ windowId, name, icon, color, iconColor }) =>
+        ops.createWs(windowId, { name, icon, color, iconColor }),
+    update: ({ id, name, icon, color, iconColor }) =>
+        ops.updateWs(id, { name, icon, color, iconColor }),
+    reorder: ({ id, beforeId }) => ops.reorderWs(id, beforeId),
+    delete: ({ id, mode, targetId }) => ops.deleteWs(id, { mode, targetId }),
+    openEditor: (msg) => ops.openEditor(msg),
+    setSettings: ({ settings }) => ops.setSettings(settings),
+    import: async ({ text, force }, sender) => {
+        const windowId =
+            sender.tab?.windowId ??
+            (await browser.windows.getLastFocused({ windowTypes: ["normal"] }))
+                .id;
+        try {
+            return await runImport(text, windowId, {
+                force,
+                onProgress: (done, total) =>
+                    browser.runtime
+                        .sendMessage({ type: "importProgress", done, total })
+                        .catch(() => {}),
+            });
+        } catch (err) {
+            if (err instanceof ImportError) return { error: err.message };
+            throw err;
+        }
+    },
 };
 
 browser.runtime.onMessage.addListener((msg, sender) => {
-  const fn = handlers[msg?.type];
-  if (!fn) return undefined; // e.g. our own 'changed' broadcasts
-  return ready.then(() => fn(msg, sender));
+    const fn = handlers[msg?.type];
+    if (!fn) return undefined; // e.g. our own 'changed' broadcasts
+    return ready.then(() => fn(msg, sender));
 });
 
 // Handy for manual testing from the background console (about:debugging → Inspect).

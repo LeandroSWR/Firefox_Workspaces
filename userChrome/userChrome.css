@@ -8,18 +8,21 @@
    If you rename the icon in src/manifest.json, update the selector below. */
 
 #sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"]) {
-  min-width: 48px !important;
-  max-width: 48px !important;
-  width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    width: 48px !important;
 }
 
 /* The new-style header (title + ✕) and the old-style one. */
-#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"]) #sidebar-panel-header,
-#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"]) #sidebar-header {
-  display: none !important;
+#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"])
+    #sidebar-panel-header,
+#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"])
+    #sidebar-header {
+    display: none !important;
 }
 
 /* The drag handle that would let the strip be widened again. */
-#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"]) + #sidebar-splitter {
-  display: none !important;
+#sidebar-box:has(#sidebar-switcher-target[style*="/icons/strip.svg"])
+    + #sidebar-splitter {
+    display: none !important;
 }

@@ -1,54 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-  <meta charset="utf-8">
-  <title>Workspace</title>
-  <link rel="stylesheet" href="edit.css">
-</head>
-<body>
-  <form id="edit" hidden>
-    <h1 id="edit-title">Workspace</h1>
-    <h2>Icon</h2>
-    <div id="icons" class="tiles"></div>
-    <h2>Circle</h2>
-    <div id="circle-colors" class="swatches"></div>
-    <h2>Icon color</h2>
-    <div id="icon-colors" class="swatches"></div>
-    <h2>Name</h2>
-    <div class="name-row">
-      <span id="preview" class="circle"></span>
-      <input id="name" required maxlength="40" autocomplete="off">
-    </div>
-    <div class="row">
-      <button type="button" class="cancel">Cancel</button>
-      <button type="submit" class="primary">Save</button>
-    </div>
-  </form>
+    <head>
+        <meta charset="utf-8" />
+        <title>Workspace</title>
+        <link rel="stylesheet" href="edit.css" />
+    </head>
+    <body>
+        <form id="edit" hidden>
+            <h1 id="edit-title">Workspace</h1>
+            <h2>Icon</h2>
+            <div id="icons" class="tiles"></div>
+            <h2>Background</h2>
+            <div id="circle-colors" class="swatches"></div>
+            <h2>Icon color</h2>
+            <div id="icon-colors" class="swatches"></div>
+            <h2>Name</h2>
+            <div class="name-row">
+                <span id="preview" class="circle"></span>
+                <input id="name" required maxlength="40" autocomplete="off" />
+            </div>
+            <div class="row">
+                <button type="button" class="cancel">Cancel</button>
+                <button type="submit" class="primary">Save</button>
+            </div>
+        </form>
 
-  <form id="remove" hidden>
-    <h1>Delete workspace</h1>
-    <p id="question"></p>
-    <div id="choices">
-      <label class="inline"><input type="radio" name="mode" value="move" checked> Move its tabs to <select id="target"></select></label>
-      <label class="inline"><input type="radio" name="mode" value="close"> Close its tabs</label>
-    </div>
-    <div class="row">
-      <button type="button" class="cancel">Cancel</button>
-      <button type="submit" id="confirm-delete" class="danger">Delete</button>
-    </div>
-  </form>
+        <form id="remove" hidden>
+            <h1>Delete workspace</h1>
+            <p id="question"></p>
+            <div id="choices">
+                <label class="inline"
+                    ><input type="radio" name="mode" value="move" checked />
+                    Move its tabs to
+                    <select id="target"></select
+                ></label>
+                <label class="inline"
+                    ><input type="radio" name="mode" value="close" /> Close its
+                    tabs</label
+                >
+            </div>
+            <div class="row">
+                <button type="button" class="cancel">Cancel</button>
+                <button type="submit" id="confirm-delete" class="danger">
+                    Delete
+                </button>
+            </div>
+        </form>
 
-  <div id="picker" hidden>
-    <div class="panel">
-      <div class="picker-head">
-        <input id="emoji-search" type="search" placeholder="Search" autocomplete="off">
-        <button type="button" id="emoji-close" title="Close (Esc)" aria-label="Close">✕</button>
-      </div>
-      <nav id="emoji-tabs"></nav>
-      <div id="emoji-grid"></div>
-    </div>
-  </div>
+        <div id="picker" hidden>
+            <div class="panel">
+                <div class="picker-head">
+                    <input
+                        id="emoji-search"
+                        type="search"
+                        placeholder="Search"
+                        autocomplete="off"
+                    />
+                    <button
+                        type="button"
+                        id="emoji-close"
+                        title="Close (Esc)"
+                        aria-label="Close"
+                    >
+                        ✕
+                    </button>
+                </div>
+                <nav id="emoji-tabs"></nav>
+                <div id="emoji-grid"></div>
+            </div>
+        </div>
 
-  <script type="module" src="edit.js"></script>
-</body>
+        <script type="module" src="edit.js"></script>
+    </body>
 </html>
