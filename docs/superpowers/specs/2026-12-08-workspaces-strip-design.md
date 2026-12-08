@@ -117,9 +117,18 @@ Rules:
 
 ## Architecture
 
-Manifest V3 WebExtension, plain JavaScript (ES modules), no build step, no dependencies.
+Manifest V2 WebExtension with a persistent background page (like Sidebery), plain
+JavaScript (ES modules), no build step, no dependencies. MV2 because Firefox MV3
+background scripts are non-persistent: they unload when idle, which would throw away the
+in-memory tab model and force re-reading 545 tab values on every wake-up. Firefox fully
+supports MV2. Minimum Firefox: 128.
 
-Permissions: `tabs`, `tabHide`, `sessions`, `storage`, `menus`.
+Permissions: `tabs`, `tabHide`, `sessions`, `storage`, `menus`, `menus.overrideContext`.
+
+Workspace editing (create, rename, icon & color, delete) happens in a small popup window
+(`src/edit/`), because a 48 px sidebar has no room for forms. The strip's right-click
+menu therefore has two items: "Edit…" (name, icon, color) and "Delete…".
+Reordering: drag a workspace onto another to place it before that one.
 
 ### Data
 
@@ -145,6 +154,11 @@ restarts; window session values do not, so nothing window-related is kept in
 - `src/lib/importer.js` — pure: parse and validate a Tab Session Manager export into a
   plan `{ workspaces: [{name, order}], tabs: [{url, title, workspaceName}], skipped: [...] }`.
 - `src/background/store.js` — reads/writes `storage.local` and tab/window session values.
+(File names below are refined in the implementation plan: the tab cache lives in
+`src/background/state.js`, workspace operations in `src/background/ops.js`, the import
+runner in `src/background/import-run.js`, the pure visibility/succession decisions in
+`src/lib/visibility.js`, and the editor popup in `src/edit/`.)
+
 - `src/background/tabs-cache.js` — in-memory model of every tab:
   `Map<tabId, { windowId, ws, hidden, pinned, audible, lastAccessed }>`, kept current
   from `tabs.onCreated/onRemoved/onAttached/onActivated` and `tabs.onUpdated` filtered to
