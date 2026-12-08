@@ -44,7 +44,7 @@ function render({ workspaces, current, counts }) {
     });
     b.addEventListener('dragend', () => { dragId = null; });
     return b;
-  }));
+  }), addButton); // + always sits right under the last workspace
 }
 
 addButton.addEventListener('click', () => send({ type: 'openEditor', mode: 'create' }));
