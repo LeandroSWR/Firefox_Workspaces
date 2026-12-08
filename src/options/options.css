@@ -2,6 +2,11 @@
 [hidden] { display: none !important; }
 body { max-width: 720px; margin: 24px auto; padding: 0 16px; font: 15px system-ui, sans-serif; }
 section { margin: 24px 0; }
+.setting { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; }
+.setting label, .setting button { white-space: nowrap; }
+.setting .note { flex-basis: 100%; }
+.setting input[type=color] { width: 40px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; }
+.note { color: GrayText; font-size: 13px; }
 progress { display: block; width: 100%; margin: 12px 0; }
 #result { margin-top: 12px; white-space: pre-wrap; }
 #result ul { font-size: 13px; }

@@ -4,6 +4,7 @@ import { saveWorkspaces, saveSettings } from './store.js';
 import { makeId, createWorkspace, updateWorkspace, moveWorkspaceBefore, deleteWorkspace, neighbourOf } from '../lib/model.js';
 import { switchTo, moveTabsTo } from './switcher.js';
 import { rebuildMenus } from './menus.js';
+import { isHexColor } from '../lib/color.js';
 
 async function commit() {
   await saveWorkspaces(state.workspaces);
@@ -43,7 +44,9 @@ export async function deleteWs(id, { mode = 'move', targetId } = {}) {
 }
 
 export async function setSettings(partial) {
-  state.settings = { ...state.settings, ...partial };
+  const clean = { ...partial };
+  if ('sidebarColor' in clean && clean.sidebarColor !== null && !isHexColor(clean.sidebarColor)) delete clean.sidebarColor;
+  state.settings = { ...state.settings, ...clean };
   await saveSettings(state.settings);
   notifyChanged();
 }

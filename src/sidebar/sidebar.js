@@ -1,5 +1,6 @@
 // The strip: renders workspaces for this window and forwards clicks to the background.
 import { drawWorkspace, glyph } from '../lib/render-icon.js';
+import { isHexColor, isDarkColor } from '../lib/color.js';
 
 const strip = document.getElementById('strip');
 const addButton = document.getElementById('add');
@@ -11,7 +12,21 @@ let dragId = null;
 const send = (msg) => browser.runtime.sendMessage({ windowId, ...msg });
 
 async function refresh() {
-  render(await send({ type: 'getState' }));
+  const s = await send({ type: 'getState' });
+  applySidebarColor(s.settings?.sidebarColor);
+  render(s);
+}
+
+// A custom background, with light or dark UI (gear, +, current bar) to match it; none = Firefox theme.
+function applySidebarColor(color) {
+  const root = document.documentElement.style;
+  if (isHexColor(color)) {
+    root.backgroundColor = color;
+    root.colorScheme = isDarkColor(color) ? 'dark' : 'light';
+  } else {
+    root.backgroundColor = '';
+    root.colorScheme = '';
+  }
 }
 
 function render({ workspaces, current, counts }) {

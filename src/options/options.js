@@ -10,6 +10,28 @@ unload.checked = s.settings.unloadOnLeave;
 unload.addEventListener('change', () =>
   browser.runtime.sendMessage({ type: 'setSettings', settings: { unloadOnLeave: unload.checked } }));
 
+// Sidebar color: null follows the Firefox theme. Saved shortly after the picker stops moving.
+const sidebarColor = document.getElementById('sidebar-color');
+const sidebarNote = document.getElementById('sidebar-note');
+const showSidebarColor = (color) => {
+  const custom = /^#[0-9a-f]{6}$/i.test(color || ''); // anything else (e.g. an old 'transparent') = theme
+  if (custom) sidebarColor.value = color;
+  sidebarNote.textContent = custom ? '' : 'Following the Firefox theme';
+};
+const saveSidebarColor = (color) => {
+  showSidebarColor(color);
+  browser.runtime.sendMessage({ type: 'setSettings', settings: { sidebarColor: color } });
+};
+let colorTimer = null;
+showSidebarColor(s.settings.sidebarColor);
+sidebarColor.addEventListener('input', () => {
+  clearTimeout(colorTimer);
+  colorTimer = setTimeout(() => saveSidebarColor(sidebarColor.value), 120);
+});
+document.getElementById('sidebar-theme').addEventListener('click', () => {
+  clearTimeout(colorTimer);
+  saveSidebarColor(null);
+});
 browser.runtime.onMessage.addListener((msg) => {
   if (msg?.type !== 'importProgress') return;
   progress.max = msg.total;
