@@ -75,10 +75,10 @@ const handlers = {
         settings: state.settings,
     }),
     switch: ({ windowId, id }) => switchTo(windowId, id),
-    create: ({ windowId, name, icon, color, iconColor }) =>
-        ops.createWs(windowId, { name, icon, color, iconColor }),
-    update: ({ id, name, icon, color, iconColor }) =>
-        ops.updateWs(id, { name, icon, color, iconColor }),
+    create: ({ windowId, name, icon, color, iconColor, bgStyle }) =>
+        ops.createWs(windowId, { name, icon, color, iconColor, bgStyle }),
+    update: ({ id, name, icon, color, iconColor, bgStyle }) =>
+        ops.updateWs(id, { name, icon, color, iconColor, bgStyle }),
     reorder: ({ id, beforeId }) => ops.reorderWs(id, beforeId),
     delete: ({ id, mode, targetId }) => ops.deleteWs(id, { mode, targetId }),
     openEditor: (msg) => ops.openEditor(msg),

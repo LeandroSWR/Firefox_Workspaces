@@ -165,3 +165,11 @@ test("badgeText shows the tab count, nothing for empty, caps at 999+", () => {
     assert.equal(badgeText(999), "999");
     assert.equal(badgeText(1000), "999+");
 });
+
+test("updateWorkspace stores fill or outline background style only", () => {
+    const list = updateWorkspace(three(), "a", { bgStyle: "outline" });
+    assert.equal(list[0].bgStyle, "outline");
+    assert.equal(updateWorkspace(list, "a", { bgStyle: "dotted" })[0].bgStyle, "outline");
+    assert.equal(updateWorkspace(list, "a", { bgStyle: "fill" })[0].bgStyle, "fill");
+    assert.equal(updateWorkspace(three(), "a", {})[0].bgStyle, undefined);
+});

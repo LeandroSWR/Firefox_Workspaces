@@ -21,13 +21,13 @@ async function commit() {
 
 export async function createWs(
     windowId,
-    { name, icon, color, iconColor } = {},
+    { name, icon, color, iconColor, bgStyle } = {},
 ) {
     const id = makeId();
     state.workspaces = updateWorkspace(
         createWorkspace(state.workspaces, name, id),
         id,
-        { icon, color, iconColor },
+        { icon, color, iconColor, bgStyle },
     );
     await commit();
     if (windowId != null) await switchTo(windowId, id);

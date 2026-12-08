@@ -1,6 +1,6 @@
 // Draws a workspace's circle and icon into an element. Shared by the strip and the editor.
 import { isPresetIcon, presetName } from "./icons.js";
-import { iconColorOf } from "./model.js";
+import { iconColorOf, isOutline } from "./model.js";
 
 const presetUrl = (name) =>
     new URL(`../icons/presets/${name}.svg`, import.meta.url).href;
@@ -15,7 +15,11 @@ export function glyph(name, color) {
 }
 
 export function drawWorkspace(el, ws) {
-    el.style.backgroundColor = ws.color;
+    // Outline: a ring in the background color with nothing filled in; the border sits inside the box.
+    const outline = isOutline(ws) && ws.color !== "transparent";
+    el.style.boxSizing = "border-box";
+    el.style.backgroundColor = outline ? "transparent" : ws.color;
+    el.style.border = outline ? `2px solid ${ws.color}` : "";
     const color = iconColorOf(ws);
     if (isPresetIcon(ws.icon)) {
         el.replaceChildren(glyph(presetName(ws.icon), color));

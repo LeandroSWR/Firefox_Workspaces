@@ -4,6 +4,7 @@ import {
     DEFAULT_ICON_COLOR,
     defaultIcon,
     iconColorOf,
+    isOutline,
 } from "../lib/model.js";
 import {
     PRESET_ICONS,
@@ -94,6 +95,13 @@ function showEdit() {
     }
     let circle = ws?.color ?? PALETTE[s.workspaces.length % PALETTE.length];
     let iconColor = ws ? iconColorOf(ws) : DEFAULT_ICON_COLOR;
+    let bgStyle = isOutline(ws) ? "outline" : "fill";
+    const styleButtons = [...document.querySelectorAll("#bg-style button")];
+    for (const b of styleButtons)
+        b.addEventListener("click", () => {
+            bgStyle = b.dataset.style;
+            update();
+        });
 
     const currentIcon = () =>
         kind === "preset"
@@ -161,12 +169,18 @@ function showEdit() {
         if (custom) customTile.textContent = custom;
         else
             customTile.replaceChildren(glyph(CUSTOM_TILE_ICON, "currentColor"));
+        for (const b of styleButtons) {
+            const on = b.dataset.style === bgStyle;
+            b.classList.toggle("selected", on);
+            b.setAttribute("aria-checked", String(on));
+        }
         circleRow.paint();
         iconRow.paint();
         drawWorkspace(preview, {
             icon: currentIcon(),
             color: circle,
             iconColor,
+            bgStyle,
         });
     }
 
@@ -181,6 +195,7 @@ function showEdit() {
             icon: currentIcon(),
             color: circle,
             iconColor,
+            bgStyle,
         };
         if (ws)
             await browser.runtime.sendMessage({

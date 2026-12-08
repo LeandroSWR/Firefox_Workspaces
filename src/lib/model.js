@@ -27,6 +27,10 @@ function validIcon(icon) {
     return Array.from(icon).length <= MAX_ICON_CODE_POINTS;
 }
 
+// Background drawn as a filled shape or as an outline in the background color.
+export const BG_STYLES = ["fill", "outline"];
+export const isOutline = (ws) => ws?.bgStyle === "outline";
+
 export const iconColorOf = (ws) =>
     HEX.test(ws?.iconColor || "") ? ws.iconColor : DEFAULT_ICON_COLOR;
 
@@ -58,7 +62,7 @@ export function createWorkspace(list, name, id = makeId()) {
 export function updateWorkspace(
     list,
     id,
-    { name, icon, color, iconColor } = {},
+    { name, icon, color, iconColor, bgStyle } = {},
 ) {
     return list.map((w) => {
         if (w.id !== id) return w;
@@ -71,6 +75,7 @@ export function updateWorkspace(
             color: validCircle(color) ? color : w.color,
         };
         if (HEX.test(iconColor || "")) next.iconColor = iconColor; // absent stays absent (reads as white)
+        if (BG_STYLES.includes(bgStyle)) next.bgStyle = bgStyle; // absent reads as 'fill'
         return next;
     });
 }
