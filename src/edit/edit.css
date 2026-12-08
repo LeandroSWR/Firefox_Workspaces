@@ -1,0 +1,13 @@
+:root { color-scheme: light dark; }
+body { margin: 0; padding: 16px; font: 14px system-ui, sans-serif; }
+h1 { font-size: 16px; margin: 0 0 12px; }
+form { display: flex; flex-direction: column; gap: 10px; }
+label { display: flex; flex-direction: column; gap: 4px; }
+label.inline { flex-direction: row; align-items: center; gap: 8px; }
+input:not([type=radio]):not([type=color]), select { padding: 6px; font: inherit; }
+#swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+#swatches button { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+#swatches button.selected { border-color: CanvasText; }
+.row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.row button { padding: 6px 14px; font: inherit; }
+.danger { background: #e5484d; color: #fff; border: none; border-radius: 4px; }

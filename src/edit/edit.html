@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Workspace</title>
+  <link rel="stylesheet" href="edit.css">
+</head>
+<body>
+  <form id="edit" hidden>
+    <h1 id="edit-title">Workspace</h1>
+    <label>Name <input id="name" required maxlength="40" autocomplete="off"></label>
+    <label>Icon <input id="icon" maxlength="8" placeholder="Letter or emoji" autocomplete="off"></label>
+    <div id="swatches"></div>
+    <label class="inline">Custom color <input id="color" type="color"></label>
+    <div class="row">
+      <button type="button" class="cancel">Cancel</button>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+
+  <form id="remove" hidden>
+    <h1>Delete workspace</h1>
+    <p id="question"></p>
+    <div id="choices">
+      <label class="inline"><input type="radio" name="mode" value="move" checked> Move its tabs to <select id="target"></select></label>
+      <label class="inline"><input type="radio" name="mode" value="close"> Close its tabs</label>
+    </div>
+    <div class="row">
+      <button type="button" class="cancel">Cancel</button>
+      <button type="submit" id="confirm-delete" class="danger">Delete</button>
+    </div>
+  </form>
+
+  <script type="module" src="edit.js"></script>
+</body>
+</html>
