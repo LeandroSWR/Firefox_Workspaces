@@ -46,6 +46,7 @@ export async function deleteWs(id, { mode = 'move', targetId } = {}) {
 export async function setSettings(partial) {
   const clean = { ...partial };
   if ('sidebarColor' in clean && clean.sidebarColor !== null && !isHexColor(clean.sidebarColor)) delete clean.sidebarColor;
+  for (const k of ['showTabCount', 'tabCountCurrentOnly']) if (k in clean) clean[k] = !!clean[k];
   state.settings = { ...state.settings, ...clean };
   await saveSettings(state.settings);
   notifyChanged();

@@ -87,6 +87,12 @@ export function pickMostRecent(tabs) {
   return best;
 }
 
+// Text for the tab-count badge on a workspace circle ('' hides the badge).
+export function badgeText(count) {
+  if (!count) return '';
+  return count > 999 ? '999+' : String(count);
+}
+
 export function isKnown(list, id) {
   return list.some((w) => w.id === id);
 }

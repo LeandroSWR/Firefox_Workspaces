@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   PALETTE, makeId, defaultIcon, createWorkspace, updateWorkspace,
   moveWorkspaceBefore, deleteWorkspace, neighbourOf, stepWorkspace,
-  pickMostRecent, isKnown, iconColorOf,
+  pickMostRecent, isKnown, iconColorOf, badgeText,
 } from '../src/lib/model.js';
 
 const three = () => [
@@ -106,4 +106,13 @@ test('updateWorkspace allows emoji sequences up to 16 code points', () => {
 test('iconColorOf defaults to white for older workspaces', () => {
   assert.equal(iconColorOf(three()[0]), '#ffffff');
   assert.equal(iconColorOf({ iconColor: '#123abc' }), '#123abc');
+});
+
+test('badgeText shows the tab count, nothing for empty, caps at 999+', () => {
+  assert.equal(badgeText(0), '');
+  assert.equal(badgeText(undefined), '');
+  assert.equal(badgeText(7), '7');
+  assert.equal(badgeText(217), '217');
+  assert.equal(badgeText(999), '999');
+  assert.equal(badgeText(1000), '999+');
 });

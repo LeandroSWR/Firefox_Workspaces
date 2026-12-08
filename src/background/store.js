@@ -1,6 +1,6 @@
 // Persistence: storage.local for workspaces/settings, sessions values for tab and window membership.
 
-const DEFAULT_SETTINGS = { unloadOnLeave: true, sidebarColor: null }; // null = follow the Firefox theme
+const DEFAULT_SETTINGS = { unloadOnLeave: true, sidebarColor: null, showTabCount: false, tabCountCurrentOnly: false }; // null = follow the Firefox theme
 
 export async function loadAll() {
   const got = await browser.storage.local.get(['workspaces', 'settings', 'importedSessions']);

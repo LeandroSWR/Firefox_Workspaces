@@ -10,6 +10,23 @@ unload.checked = s.settings.unloadOnLeave;
 unload.addEventListener('change', () =>
   browser.runtime.sendMessage({ type: 'setSettings', settings: { unloadOnLeave: unload.checked } }));
 
+const tabCount = document.getElementById('tab-count');
+const tabCountCurrent = document.getElementById('tab-count-current');
+// The sub-option only matters while tab counts are shown.
+const syncTabCountSub = () => {
+  tabCountCurrent.disabled = !tabCount.checked;
+  tabCountCurrent.parentElement.classList.toggle('disabled', !tabCount.checked);
+};
+tabCount.checked = !!s.settings.showTabCount;
+tabCountCurrent.checked = !!s.settings.tabCountCurrentOnly;
+syncTabCountSub();
+tabCount.addEventListener('change', () => {
+  syncTabCountSub();
+  browser.runtime.sendMessage({ type: 'setSettings', settings: { showTabCount: tabCount.checked } });
+});
+tabCountCurrent.addEventListener('change', () =>
+  browser.runtime.sendMessage({ type: 'setSettings', settings: { tabCountCurrentOnly: tabCountCurrent.checked } }));
+
 // Sidebar color: null follows the Firefox theme. Saved shortly after the picker stops moving.
 const sidebarColor = document.getElementById('sidebar-color');
 const sidebarNote = document.getElementById('sidebar-note');

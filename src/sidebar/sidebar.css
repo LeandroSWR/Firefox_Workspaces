@@ -5,8 +5,8 @@ body {
   box-sizing: border-box; padding: 8px 0; gap: 8px;
 }
 #strip {
-  flex: 1; width: 100%; overflow-y: auto; scrollbar-width: none;
-  display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 2px;
+  flex: 1; width: 100%; overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 6px;
 }
 .ws, #add {
   flex: none; width: 32px; height: 32px; border-radius: 50%; padding: 0;
@@ -15,6 +15,12 @@ body {
 }
 .ws { border: none; opacity: 0.7; }
 .ws .text { line-height: 1; }
+.badge {
+  position: absolute; top: -4px; right: -7px; box-sizing: border-box;
+  min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px;
+  background: CanvasText; color: Canvas; font: 700 9px/15px system-ui, sans-serif;
+  text-align: center; pointer-events: none;
+}
 .glyph { display: block; width: 18px; height: 18px; mask-size: contain; mask-repeat: no-repeat; mask-position: center; }
 .ws:hover { opacity: 1; }
 .ws.current { opacity: 1; }

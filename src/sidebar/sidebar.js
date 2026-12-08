@@ -1,6 +1,7 @@
 // The strip: renders workspaces for this window and forwards clicks to the background.
 import { drawWorkspace, glyph } from '../lib/render-icon.js';
 import { isHexColor, isDarkColor } from '../lib/color.js';
+import { badgeText } from '../lib/model.js';
 
 const strip = document.getElementById('strip');
 const addButton = document.getElementById('add');
@@ -29,12 +30,20 @@ function applySidebarColor(color) {
   }
 }
 
-function render({ workspaces, current, counts }) {
+function render({ workspaces, current, counts, settings }) {
   strip.replaceChildren(...workspaces.map((ws) => {
     const b = document.createElement('button');
     b.className = 'ws' + (ws.id === current ? ' current' : '');
     drawWorkspace(b, ws);
     const n = counts[ws.id] || 0;
+    const showBadge = settings?.showTabCount && (!settings.tabCountCurrentOnly || ws.id === current);
+    const badge = showBadge ? badgeText(n) : '';
+    if (badge) {
+      const el = document.createElement('span');
+      el.className = 'badge';
+      el.textContent = badge;
+      b.append(el);
+    }
     b.title = `${ws.name} — ${n} tab${n === 1 ? '' : 's'}`;
     b.draggable = true;
 
