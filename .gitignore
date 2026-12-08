@@ -2,3 +2,4 @@
 tab session manager*.json
 *.xpi
 node_modules/
+docs/
