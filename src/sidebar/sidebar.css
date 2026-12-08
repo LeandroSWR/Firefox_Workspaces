@@ -25,3 +25,9 @@ body {
 .ws.drop-before { box-shadow: 0 -4px 0 -1px CanvasText; }
 #add { border: 1px dashed GrayText; background: transparent; color: GrayText; font-size: 18px; }
 #add:hover { color: CanvasText; border-color: CanvasText; }
+#settings {
+  flex: none; width: 32px; height: 32px; padding: 0; border: none; border-radius: 8px;
+  display: grid; place-items: center; cursor: pointer; background: transparent; color: GrayText;
+}
+#settings:hover { color: CanvasText; background: color-mix(in srgb, CanvasText 10%, transparent); }
+#settings .glyph { width: 18px; height: 18px; }

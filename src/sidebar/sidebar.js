@@ -1,5 +1,5 @@
 // The strip: renders workspaces for this window and forwards clicks to the background.
-import { drawWorkspace } from '../lib/render-icon.js';
+import { drawWorkspace, glyph } from '../lib/render-icon.js';
 
 const strip = document.getElementById('strip');
 const addButton = document.getElementById('add');
@@ -49,6 +49,10 @@ function render({ workspaces, current, counts }) {
 }
 
 addButton.addEventListener('click', () => send({ type: 'openEditor', mode: 'create' }));
+
+const settingsButton = document.getElementById('settings');
+settingsButton.append(glyph('settings', 'currentColor'));
+settingsButton.addEventListener('click', () => browser.runtime.openOptionsPage());
 
 browser.menus.onClicked.addListener((info) => {
   if (!contextWsId) return; // the right-click happened in another window's strip
