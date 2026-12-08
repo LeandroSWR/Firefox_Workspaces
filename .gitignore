@@ -1,0 +1,4 @@
+# Real browsing data: never commit
+tab session manager*.json
+*.xpi
+node_modules/
