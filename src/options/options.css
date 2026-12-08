@@ -1,0 +1,6 @@
+:root { color-scheme: light dark; }
+body { max-width: 720px; margin: 24px auto; padding: 0 16px; font: 15px system-ui, sans-serif; }
+section { margin: 24px 0; }
+progress { display: block; width: 100%; margin: 12px 0; }
+#result { margin-top: 12px; white-space: pre-wrap; }
+#result ul { font-size: 13px; }

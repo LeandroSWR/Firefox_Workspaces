@@ -9,6 +9,8 @@ import {
 import { switchTo, moveTabsTo } from './switcher.js';
 import { rebuildMenus, onMenuClicked } from './menus.js';
 import * as ops from './ops.js';
+import { runImport } from './import-run.js';
+import { ImportError } from '../lib/importer.js';
 
 async function init() {
   Object.assign(state, await loadAll());
@@ -57,7 +59,18 @@ const handlers = {
   delete: ({ id, mode, targetId }) => ops.deleteWs(id, { mode, targetId }),
   openEditor: (msg) => ops.openEditor(msg),
   setSettings: ({ settings }) => ops.setSettings(settings),
-  // Task 6 adds: import
+  import: async ({ text, force }, sender) => {
+    const windowId = sender.tab?.windowId ?? (await browser.windows.getLastFocused({ windowTypes: ['normal'] })).id;
+    try {
+      return await runImport(text, windowId, {
+        force,
+        onProgress: (done, total) => browser.runtime.sendMessage({ type: 'importProgress', done, total }).catch(() => {}),
+      });
+    } catch (err) {
+      if (err instanceof ImportError) return { error: err.message };
+      throw err;
+    }
+  },
 };
 
 browser.runtime.onMessage.addListener((msg, sender) => {
