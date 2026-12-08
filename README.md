@@ -35,6 +35,26 @@ Alt+Shift+Down / Alt+Shift+Up switch to the next / previous workspace. Change th
 
 Options (the gear at the top of the strip) → **Export backup** saves every workspace (name, icon, colors), its tabs and the settings to `workspaces-strip-backup-<date>.json`. **Restore from backup…** matches workspaces by id, then by name, creates the missing ones, and reopens tabs unloaded. Tabs already open in their workspace are skipped, so restoring twice doesn't duplicate anything. Backups contain your tab addresses: keep them private.
 
+## Roadmap
+
+Planned, not built yet:
+
+**Next up**
+- **Container per workspace:** give each workspace a Firefox container, so its new tabs open there and keep their own cookies and logins (for example, different accounts in "Work" and "Personal").
+- **Search all tabs:** a quick switcher, opened with a shortcut, that searches every tab in every workspace and jumps to the right workspace and tab.
+
+**Nice to have**
+- **Site rules:** send sites to a workspace automatically (e.g. youtube.com always opens in "Music").
+- **Unload when idle:** besides unloading on leaving a workspace, unload tabs not viewed for a set number of minutes.
+- **More shortcuts:** jump straight to workspace 1–9 (next/previous already exist).
+- **Scroll to switch:** optionally switch workspaces with the mouse wheel over the strip.
+- **Toolbar button:** show the current workspace and switch from it when the sidebar is closed.
+
+**Strip options**
+- Compact or large tile size.
+- Dividers to group workspaces.
+- Choose whether pinned tabs show in every workspace or belong to one.
+
 ## Permanent install (self-signed)
 
 Firefox only keeps signed add-ons installed. Mozilla signs private add-ons for free:
