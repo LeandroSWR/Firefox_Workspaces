@@ -3,6 +3,14 @@
 Opera-style workspaces for Firefox: a slim strip of workspace icons on the left, and the
 normal tab bar on top showing only the current workspace's tabs.
 
+![The workspace strip next to the tab bar](store/screenshots/1-workspaces-strip.png)
+
+<p>
+  <img src="store/screenshots/4-tab-search.png" alt="Searching tabs across workspaces" width="32%" />
+  <img src="store/screenshots/2-workspace-editor.png" alt="Editing a workspace" width="32%" />
+  <img src="store/screenshots/3-options.png" alt="The options page" width="32%" />
+</p>
+
 ## Develop
 
 - Tests: `npm test` (Node 22+, no dependencies).
