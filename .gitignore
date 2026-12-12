@@ -3,3 +3,7 @@ tab session manager*.json
 *.xpi
 node_modules/
 docs/
+web-ext-artifacts/
+# Store listing tooling stays local; only the screenshots are kept
+store/*
+!store/screenshots/
