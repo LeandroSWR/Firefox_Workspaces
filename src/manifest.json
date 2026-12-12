@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Workspaces Strip",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Opera-style workspaces in a slim sidebar strip; the tab bar shows only the current workspace.",
   "browser_specific_settings": {
     "gecko": {
