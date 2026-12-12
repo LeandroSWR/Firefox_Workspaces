@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Workspaces Strip",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Opera-style workspaces in a slim sidebar strip; the tab bar shows only the current workspace.",
   "browser_specific_settings": {
     "gecko": {
@@ -38,6 +38,12 @@
     "open_in_tab": true
   },
   "commands": {
+    "search-tabs": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Search tabs"
+    },
     "next-workspace": {
       "suggested_key": {
         "default": "Alt+Shift+Down"

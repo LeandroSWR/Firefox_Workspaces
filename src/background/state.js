@@ -8,6 +8,7 @@ export const state = {
     tabs: new Map(), // tabId -> { id, windowId, ws, hidden, pinned, audible, discarded, active, lastAccessed, claimed }
     windowWs: new Map(), // windowId -> current workspace id (normal windows only)
     lastFocusedWindow: null,
+    stripAt: new Map(), // windowId -> { dx, dy, w }: where that window's strip is (see lib/dock.js)
 };
 
 export const knownWs = (id) => isKnown(state.workspaces, id);

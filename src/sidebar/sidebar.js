@@ -10,7 +10,15 @@ const { id: windowId } = await browser.windows.getCurrent();
 let contextWsId = null;
 let dragId = null;
 
-const send = (msg) => browser.runtime.sendMessage({ windowId, ...msg });
+// The strip's offset inside its browser window, so the editor and search can open docked next to it.
+const stripAt = () => ({
+    dx: Math.round(window.mozInnerScreenX - window.screenX),
+    dy: Math.round(window.mozInnerScreenY - window.screenY),
+    w: window.innerWidth,
+});
+
+const send = (msg) =>
+    browser.runtime.sendMessage({ windowId, strip: stripAt(), ...msg });
 
 async function refresh() {
     const s = await send({ type: "getState" });
@@ -98,6 +106,10 @@ settingsButton.append(glyph("settings", "currentColor"));
 settingsButton.addEventListener("click", () =>
     browser.runtime.openOptionsPage(),
 );
+
+const searchButton = document.getElementById("search");
+searchButton.append(glyph("search", "currentColor"));
+searchButton.addEventListener("click", () => send({ type: "openSearch" }));
 
 browser.menus.onClicked.addListener((info) => {
     if (!contextWsId) return; // the right-click happened in another window's strip

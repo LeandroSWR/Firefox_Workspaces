@@ -16,6 +16,9 @@ import {
 } from "../lib/icons.js";
 import { drawWorkspace, glyph } from "../lib/render-icon.js";
 import { openEmojiPicker } from "./emoji-picker.js";
+import { closeWhenUnfocused } from "../lib/auto-close.js";
+
+closeWhenUnfocused(); // clicking outside the editor cancels it
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);

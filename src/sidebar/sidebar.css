@@ -114,7 +114,8 @@ body {
     color: CanvasText;
     border-color: CanvasText;
 }
-#settings {
+#settings,
+#search {
     flex: none;
     width: 32px;
     height: 32px;
@@ -127,11 +128,13 @@ body {
     background: transparent;
     color: GrayText;
 }
-#settings:hover {
+#settings:hover,
+#search:hover {
     color: CanvasText;
     background: color-mix(in srgb, CanvasText 10%, transparent);
 }
-#settings .glyph {
+#settings .glyph,
+#search .glyph {
     width: 18px;
     height: 18px;
 }

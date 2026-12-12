@@ -14,7 +14,7 @@ import {
     onWindowRemoved,
     onWindowFocusChanged,
 } from "./events.js";
-import { switchTo, moveTabsTo } from "./switcher.js";
+import { switchTo, moveTabsTo, focusTab } from "./switcher.js";
 import { rebuildMenus, onMenuClicked } from "./menus.js";
 import * as ops from "./ops.js";
 import { runImport } from "./import-run.js";
@@ -59,6 +59,7 @@ browser.commands.onCommand.addListener(
         const win = await browser.windows.getLastFocused({
             windowTypes: ["normal"],
         });
+        if (command === "search-tabs") return ops.openSearch(win.id);
         const next = stepWorkspace(
             state.workspaces,
             state.windowWs.get(win.id),
@@ -76,6 +77,9 @@ const handlers = {
         settings: state.settings,
     }),
     switch: ({ windowId, id }) => switchTo(windowId, id),
+    listTabs: () => listTabs(),
+    focusTab: ({ tabId }) => focusTab(tabId),
+    openSearch: ({ windowId }) => ops.openSearch(windowId),
     create: ({ windowId, name, icon, color, iconColor, bgStyle }) =>
         ops.createWs(windowId, { name, icon, color, iconColor, bgStyle }),
     update: ({ id, name, icon, color, iconColor, bgStyle }) =>
@@ -94,6 +98,23 @@ const handlers = {
             runRestore(text, windowId, { onProgress }),
         ),
 };
+
+// Tab search: every tab we track (normal windows), with what the popup shows.
+async function listTabs() {
+    const tabs = await browser.tabs.query({});
+    return tabs
+        .filter((t) => state.tabs.has(t.id))
+        .map((t) => ({
+            id: t.id,
+            windowId: t.windowId,
+            title: t.title,
+            url: t.url,
+            favIconUrl: t.favIconUrl,
+            pinned: t.pinned,
+            lastAccessed: t.lastAccessed,
+            ws: state.tabs.get(t.id).ws,
+        }));
+}
 
 // Tabs from an import or restore open in the options page's window; bad files become { error }.
 async function withImportWindow(sender, run) {
@@ -115,6 +136,8 @@ async function withImportWindow(sender, run) {
 browser.runtime.onMessage.addListener((msg, sender) => {
     const fn = handlers[msg?.type];
     if (!fn) return undefined; // e.g. our own 'changed' broadcasts
+    if (msg.strip && Number.isFinite(msg.strip.dx))
+        state.stripAt.set(msg.windowId, msg.strip);
     return ready.then(() => fn(msg, sender));
 });
 

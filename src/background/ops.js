@@ -12,6 +12,7 @@ import {
 import { switchTo, moveTabsTo } from "./switcher.js";
 import { rebuildMenus } from "./menus.js";
 import { isHexColor } from "../lib/color.js";
+import { dockPlacement } from "../lib/dock.js";
 
 async function commit() {
     await saveWorkspaces(state.workspaces);
@@ -98,13 +99,53 @@ export async function setSettings(partial) {
     notifyChanged();
 }
 
+let searchWindowId = null;
+browser.windows.onRemoved.addListener((id) => {
+    if (id === searchWindowId) searchWindowId = null;
+});
+
+// Editor and search open as small popup windows docked next to the strip, over the page.
+async function openDocked(windowId, url, width, height) {
+    const parent = await browser.windows.get(windowId).catch(() => null);
+    const place = parent
+        ? dockPlacement(parent, state.stripAt.get(windowId), { width, height })
+        : {};
+    const win = await browser.windows.create({
+        type: "popup",
+        url: browser.runtime.getURL(url),
+        width,
+        height,
+        ...place,
+    });
+    // Some Firefox builds ignore the position on create; moving it right after is harmless.
+    if (parent && (win.left !== place.left || win.top !== place.top))
+        await browser.windows.update(win.id, place).catch(() => {});
+    return win;
+}
+
+// Tab search; opening it again while it is open closes it, like a toggle.
+export async function openSearch(windowId) {
+    if (searchWindowId !== null) {
+        await browser.windows.remove(searchWindowId).catch(() => {});
+        searchWindowId = null;
+        return;
+    }
+    const win = await openDocked(
+        windowId,
+        `search/search.html?windowId=${windowId}`,
+        460,
+        560,
+    );
+    searchWindowId = win.id;
+}
+
 export async function openEditor({ mode, id, windowId }) {
     const params = new URLSearchParams({ mode, windowId: String(windowId) });
     if (id) params.set("id", id);
-    await browser.windows.create({
-        type: "popup",
-        url: browser.runtime.getURL("edit/edit.html?" + params),
-        width: 400,
-        height: mode === "delete" ? 260 : 540,
-    });
+    await openDocked(
+        windowId,
+        "edit/edit.html?" + params,
+        400,
+        mode === "delete" ? 260 : 540,
+    );
 }

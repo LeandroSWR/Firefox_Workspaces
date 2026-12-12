@@ -27,7 +27,7 @@ export async function discardWorkspace(windowId, ws) {
 export async function switchTo(
     windowId,
     ws,
-    { discardLeft = state.settings.unloadOnLeave } = {},
+    { discardLeft = state.settings.unloadOnLeave, target = null } = {},
 ) {
     const from = state.windowWs.get(windowId);
     if (from === ws || !knownWs(ws) || !state.windowWs.has(windowId)) return; // unknown ids are ignored
@@ -36,12 +36,15 @@ export async function switchTo(
 
     // 1. Mark the target as current first, so onActivated / onCreated see the new workspace.
     setCurrent(windowId, ws);
-    // 2. Activate a tab of the target before hiding anything (the active tab can't be hidden).
-    const target = pickMostRecent(
-        tabsOfWs(windowId, ws).filter((t) => !t.pinned),
-    );
-    if (target)
-        await browser.tabs.update(target.id, { active: true }).catch(() => {});
+    // 2. Activate a tab of the target before hiding anything (the active tab can't be hidden):
+    //    the requested one (tab search), else the most recently used one.
+    const chosen = state.tabs.get(target);
+    const tab =
+        chosen?.ws === ws && chosen.windowId === windowId
+            ? chosen
+            : pickMostRecent(tabsOfWs(windowId, ws).filter((t) => !t.pinned));
+    if (tab)
+        await browser.tabs.update(tab.id, { active: true }).catch(() => {});
     else await browser.tabs.create({ windowId, active: true }).catch(() => {});
     if (tokens.get(windowId) !== token) return; // a newer switch took over
     // 3. One batched show + hide, then successor, then UI.
@@ -50,6 +53,18 @@ export async function switchTo(
     notifyChanged();
     // 4. Free memory from the workspace we left.
     if (discardLeft && from) await discardWorkspace(windowId, from);
+}
+
+// Tab search: bring a tab to the front, switching its window to the tab's workspace if needed.
+export async function focusTab(tabId) {
+    const t = state.tabs.get(tabId);
+    if (!t) return;
+    await browser.windows
+        .update(t.windowId, { focused: true })
+        .catch(() => {});
+    if (t.pinned || t.ws === state.windowWs.get(t.windowId))
+        await browser.tabs.update(tabId, { active: true }).catch(() => {});
+    else await switchTo(t.windowId, t.ws, { target: tabId });
 }
 
 export async function moveTabsTo(tabIds, ws) {

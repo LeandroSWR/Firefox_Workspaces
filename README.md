@@ -24,8 +24,16 @@ Browser Toolbox (Ctrl+Alt+Shift+I), inspect the sidebar, and adjust the selector
 
 ## Shortcuts
 
-Alt+Shift+Down / Alt+Shift+Up switch to the next / previous workspace. Change them in
-`about:addons` → ⚙ → **Manage Extension Shortcuts**.
+Alt+Shift+Down / Alt+Shift+Up switch to the next / previous workspace, and Alt+Shift+F opens
+tab search. Change them in `about:addons` → ⚙ → **Manage Extension Shortcuts**.
+
+## Search tabs
+
+The 🔍 button under the gear in the strip (or Alt+Shift+F) opens a small search window. Type to
+search every tab in every workspace and window by title or address; every word must match. Click
+a workspace tile at the top to search only that workspace, and click it again for all of them.
+↑/↓ and Enter (or a click) jump to the tab and its workspace. With an empty box it lists your
+most recent tabs. Esc or clicking elsewhere closes it.
 
 ## Import from Opera (Tab Session Manager)
 
@@ -40,15 +48,13 @@ Options (the gear at the top of the strip) → **Export backup** saves every wor
 Planned, not built yet:
 
 **Next up**
-- **Container per workspace:** give each workspace a Firefox container, so its new tabs open there and keep their own cookies and logins (for example, different accounts in "Work" and "Personal").
-- **Search all tabs:** a quick switcher, opened with a shortcut, that searches every tab in every workspace and jumps to the right workspace and tab.
+- **Container per workspace:** give each workspace a Firefox container, so its new tabs open there and keep their own cookies and logins (for example, different accounts in "Work" and "Personal"). On hold: Firefox only allows the container permission as a required one, which would turn on Firefox's container menus for every user. Waiting for [bug 1386673](https://bugzilla.mozilla.org/show_bug.cgi?id=1386673) to make it optional.
 
 **Nice to have**
 - **Site rules:** send sites to a workspace automatically (e.g. youtube.com always opens in "Music").
 - **Unload when idle:** besides unloading on leaving a workspace, unload tabs not viewed for a set number of minutes.
 - **More shortcuts:** jump straight to workspace 1–9 (next/previous already exist).
 - **Scroll to switch:** optionally switch workspaces with the mouse wheel over the strip.
-- **Toolbar button:** show the current workspace and switch from it when the sidebar is closed.
 
 **Strip options**
 - Compact or large tile size.

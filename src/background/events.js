@@ -156,6 +156,7 @@ export async function onWindowCreated(win) {
 
 export function onWindowRemoved(windowId) {
     state.windowWs.delete(windowId);
+    state.stripAt.delete(windowId);
     for (const [id, t] of state.tabs)
         if (t.windowId === windowId) state.tabs.delete(id);
     notifyChanged();

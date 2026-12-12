@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="search.css" />
+    </head>
+    <body>
+        <nav id="tiles" aria-label="Workspaces"></nav>
+        <input
+            id="query"
+            type="search"
+            placeholder="Search tabs in every workspace"
+            autocomplete="off"
+            spellcheck="false"
+            aria-controls="results"
+        />
+        <ul id="results" role="listbox" aria-label="Tabs"></ul>
+        <p id="empty" hidden>No tabs match.</p>
+        <script type="module" src="search.js"></script>
+    </body>
+</html>
