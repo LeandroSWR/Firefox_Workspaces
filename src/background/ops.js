@@ -123,7 +123,7 @@ async function openDocked(windowId, url, width, height) {
     return win;
 }
 
-// Tab search; opening it again while it is open closes it, like a toggle.
+// Tab search; clicking the strip button again while it is open closes it.
 export async function openSearch(windowId) {
     if (searchWindowId !== null) {
         await browser.windows.remove(searchWindowId).catch(() => {});

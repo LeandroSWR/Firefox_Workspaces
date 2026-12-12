@@ -32,12 +32,11 @@ Browser Toolbox (Ctrl+Alt+Shift+I), inspect the sidebar, and adjust the selector
 
 ## Shortcuts
 
-Alt+Shift+Down / Alt+Shift+Up switch to the next / previous workspace, and Alt+Shift+F opens
-tab search. Change them in `about:addons` → ⚙ → **Manage Extension Shortcuts**.
+Alt+Shift+Down / Alt+Shift+Up switch to the next / previous workspace. Change them in `about:addons` → ⚙ → **Manage Extension Shortcuts**.
 
 ## Search tabs
 
-The 🔍 button under the gear in the strip (or Alt+Shift+F) opens a small search window. Type to
+The 🔍 button under the gear in the strip opens a small search window. Type to
 search every tab in every workspace and window by title or address; every word must match. Click
 a workspace tile at the top to search only that workspace, and click it again for all of them.
 ↑/↓ and Enter (or a click) jump to the tab and its workspace. With an empty box it lists your

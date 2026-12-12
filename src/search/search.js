@@ -1,4 +1,4 @@
-// Search window (strip button or Alt+Shift+F): a search over every tab in every workspace;
+// Search window (the strip's search button): a search over every tab in every workspace;
 // the workspace tiles narrow it to one workspace. It acts like a popup: Esc, a choice or clicking away closes it.
 import { drawWorkspace } from "../lib/render-icon.js";
 import { searchTabs, domainOf } from "../lib/search.js";

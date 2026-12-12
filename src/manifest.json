@@ -38,12 +38,6 @@
     "open_in_tab": true
   },
   "commands": {
-    "search-tabs": {
-      "suggested_key": {
-        "default": "Alt+Shift+F"
-      },
-      "description": "Search tabs"
-    },
     "next-workspace": {
       "suggested_key": {
         "default": "Alt+Shift+Down"

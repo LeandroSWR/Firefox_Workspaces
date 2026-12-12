@@ -59,7 +59,6 @@ browser.commands.onCommand.addListener(
         const win = await browser.windows.getLastFocused({
             windowTypes: ["normal"],
         });
-        if (command === "search-tabs") return ops.openSearch(win.id);
         const next = stepWorkspace(
             state.workspaces,
             state.windowWs.get(win.id),
