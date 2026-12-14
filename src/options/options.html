@@ -11,10 +11,6 @@
         <section>
             <h2>Settings</h2>
             <label
-                ><input type="checkbox" id="unload" /> Unload tabs when leaving
-                a workspace (tabs playing audio are kept)</label
-            >
-            <label
                 ><input type="checkbox" id="tab-count" /> Show tab count on
                 workspaces</label
             >
@@ -41,6 +37,71 @@
                 </button>
                 <span id="sidebar-note" class="note"></span>
             </div>
+        </section>
+
+        <section>
+            <h2>Tab Unloading</h2>
+            <p>
+                Unloading frees memory: unloaded tabs stay in the tab bar and
+                reload when you open them.
+            </p>
+            <label
+                ><input type="checkbox" id="unload" /> Unload tabs when leaving
+                a workspace</label
+            >
+            <div class="setting">
+                <label for="idle-range">Unload tabs in other workspaces after</label>
+                <input type="range" id="idle-range" min="0" max="60" step="5" />
+                <input type="number" id="idle-minutes" min="0" step="1" />
+                <span>minutes</span>
+                <span id="idle-note" class="note"></span>
+            </div>
+            <p class="note">
+                Counted from when you left the workspace. Tip: turn off
+                <i>Unload tabs when leaving a workspace</i> to get time to
+                switch back before its tabs unload.
+            </p>
+            <label
+                ><input type="checkbox" id="idle-everywhere" /> Also unload
+                idle tabs in the current workspace (counted from when you last
+                looked at them)</label
+            >
+            <label
+                ><input type="checkbox" id="idle-pinned" /> Also unload pinned
+                tabs (off: pinned tabs, usually mail or chat, stay ready)</label
+            >
+            <h3>Keep loaded</h3>
+            <p>
+                Never unloaded by Workspaces Strip, neither when idle nor when
+                you leave their workspace:
+            </p>
+            <label
+                ><input type="checkbox" id="keep-audible" /> Keep tabs playing
+                audio loaded</label
+            >
+            <ul class="ways">
+                <li>
+                    a tab: right-click it in the tab bar →
+                    <b>Keep this tab loaded</b>
+                </li>
+                <li>
+                    a workspace: <b>Keep tabs loaded</b> in its editor
+                </li>
+                <li>
+                    these sites, one per line (a site also covers its
+                    subdomains):
+                </li>
+            </ul>
+            <textarea
+                id="keep-sites"
+                rows="4"
+                spellcheck="false"
+                placeholder="mail.example.com"
+            ></textarea>
+            <p class="note">
+                Firefox may still unload tabs on its own when your computer is
+                low on memory. Add-ons can't prevent that.
+            </p>
         </section>
 
         <section>

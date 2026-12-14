@@ -42,6 +42,21 @@ a workspace tile at the top to search only that workspace, and click it again fo
 ↑/↓ and Enter (or a click) jump to the tab and its workspace. With an empty box it lists your
 most recent tabs. Esc or clicking elsewhere closes it.
 
+## Tab unloading
+
+Options → **Tab Unloading** frees memory in two ways. **Unload tabs when leaving a workspace**
+unloads a workspace's tabs the moment you switch away. **Unload tabs in other workspaces after N
+minutes** waits instead: the time counts from when you left the workspace, so if you switch back
+sooner everything is still loaded (turn the first option off for this). The slider covers 0–60;
+type any number in the box; 0 is off. **Also unload idle tabs in the current workspace** applies
+the same limit to tabs you haven't looked at in the workspace you're in, and **Also unload
+pinned tabs** includes pinned ones. The tab you're looking at is never unloaded.
+
+To keep something loaded either way: tabs playing audio are kept by default (**Keep tabs playing
+audio loaded**), and you can right-click a tab → **Keep this tab loaded**, tick **Keep
+tabs loaded** in a workspace's editor, or list sites in Options (a site covers its subdomains).
+Firefox itself may still unload tabs when memory runs low.
+
 ## Import from Opera (Tab Session Manager)
 
 `about:addons` → Workspaces Strip → **Options** → pick the `.json` export.
@@ -59,7 +74,6 @@ Planned, not built yet:
 
 **Nice to have**
 - **Site rules:** send sites to a workspace automatically (e.g. youtube.com always opens in "Music").
-- **Unload when idle:** besides unloading on leaving a workspace, unload tabs not viewed for a set number of minutes.
 - **More shortcuts:** jump straight to workspace 1–9 (next/previous already exist).
 - **Scroll to switch:** optionally switch workspaces with the mouse wheel over the strip.
 

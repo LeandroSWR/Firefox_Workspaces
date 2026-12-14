@@ -11,16 +11,19 @@ import { pickMostRecent } from "../lib/model.js";
 import { discardCandidates } from "../lib/visibility.js";
 import { applyVisibility } from "./visibility.js";
 import { updateSuccession } from "./succession.js";
+import { keepRules } from "./idle.js";
 
 const tokens = new Map(); // windowId -> number; the newest switch request wins
 
 export function setCurrent(windowId, ws) {
+    const prev = state.windowWs.get(windowId);
+    if (prev && prev !== ws) state.wsLeftAt.set(prev, Date.now());
     state.windowWs.set(windowId, ws);
     setWindowWs(windowId, ws);
 }
 
 export async function discardWorkspace(windowId, ws) {
-    const ids = discardCandidates(tabsOfWs(windowId, ws), ws);
+    const ids = discardCandidates(tabsOfWs(windowId, ws), ws, keepRules());
     if (ids.length) await browser.tabs.discard(ids).catch(() => {});
 }
 

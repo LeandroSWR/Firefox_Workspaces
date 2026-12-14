@@ -273,3 +273,13 @@ input[type="color"] {
     color: GrayText;
     text-align: center;
 }
+label.keep {
+    margin-top: 2px;
+}
+label.keep input {
+    margin: 0;
+}
+label.keep .hint {
+    color: GrayText;
+    font-size: 12px;
+}

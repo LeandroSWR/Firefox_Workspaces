@@ -55,6 +55,60 @@ document.getElementById('sidebar-theme').addEventListener('click', () => {
   clearTimeout(colorTimer);
   saveSidebarColor(null);
 });
+// Unload idle tabs: the slider covers 0–60 min for quick changes; the box takes any whole number.
+const idleRange = document.getElementById('idle-range');
+const idleMinutes = document.getElementById('idle-minutes');
+const idleNote = document.getElementById('idle-note');
+const idlePinned = document.getElementById('idle-pinned');
+const keepSites = document.getElementById('keep-sites');
+const showIdle = (m) => {
+  idleMinutes.value = m;
+  idleRange.value = Math.min(m, 60);
+  idleNote.textContent = m === 0 ? 'Off' : '';
+};
+let idleTimer = null;
+const saveIdle = (m) => {
+  showIdle(m);
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() =>
+    browser.runtime.sendMessage({ type: 'setSettings', settings: { idleUnloadMinutes: m } }), 300);
+};
+showIdle(s.settings.idleUnloadMinutes || 0);
+idleRange.addEventListener('input', () => saveIdle(Number(idleRange.value)));
+idleMinutes.addEventListener('input', () => {
+  const m = Math.round(Number(idleMinutes.value));
+  if (idleMinutes.value !== '' && Number.isFinite(m) && m >= 0) {
+    idleRange.value = Math.min(m, 60);
+    idleNote.textContent = m === 0 ? 'Off' : '';
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() =>
+      browser.runtime.sendMessage({ type: 'setSettings', settings: { idleUnloadMinutes: m } }), 300);
+  }
+});
+idleMinutes.addEventListener('change', () => {
+  const m = Math.round(Number(idleMinutes.value));
+  showIdle(Number.isFinite(m) && m >= 0 ? m : Number(idleRange.value)); // tidy what was typed
+});
+const keepAudible = document.getElementById('keep-audible');
+keepAudible.checked = s.settings.keepAudible !== false;
+keepAudible.addEventListener('change', () =>
+  browser.runtime.sendMessage({ type: 'setSettings', settings: { keepAudible: keepAudible.checked } }));
+const idleEverywhere = document.getElementById('idle-everywhere');
+idleEverywhere.checked = !!s.settings.idleUnloadEverywhere;
+idleEverywhere.addEventListener('change', () =>
+  browser.runtime.sendMessage({ type: 'setSettings', settings: { idleUnloadEverywhere: idleEverywhere.checked } }));
+idlePinned.checked = !!s.settings.idleUnloadPinned;
+idlePinned.addEventListener('change', () =>
+  browser.runtime.sendMessage({ type: 'setSettings', settings: { idleUnloadPinned: idlePinned.checked } }));
+
+// Sites are cleaned up by the background (addresses become hosts, junk is dropped); show the result.
+keepSites.value = (s.settings.keepSites || []).join('\n');
+keepSites.addEventListener('change', async () => {
+  await browser.runtime.sendMessage({ type: 'setSettings', settings: { keepSites: keepSites.value } });
+  const fresh = await browser.runtime.sendMessage({ type: 'getState', windowId });
+  keepSites.value = (fresh.settings.keepSites || []).join('\n');
+});
+
 // Import and restore share one progress message; it goes to whichever bar is running.
 let activeProgress = progress;
 browser.runtime.onMessage.addListener((msg) => {

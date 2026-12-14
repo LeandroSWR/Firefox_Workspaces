@@ -13,6 +13,7 @@ import { switchTo, moveTabsTo } from "./switcher.js";
 import { rebuildMenus } from "./menus.js";
 import { isHexColor } from "../lib/color.js";
 import { dockPlacement } from "../lib/dock.js";
+import { parseSites } from "../lib/unload.js";
 
 async function commit() {
     await saveWorkspaces(state.workspaces);
@@ -22,13 +23,13 @@ async function commit() {
 
 export async function createWs(
     windowId,
-    { name, icon, color, iconColor, bgStyle } = {},
+    { name, icon, color, iconColor, bgStyle, keepLoaded } = {},
 ) {
     const id = makeId();
     state.workspaces = updateWorkspace(
         createWorkspace(state.workspaces, name, id),
         id,
-        { icon, color, iconColor, bgStyle },
+        { icon, color, iconColor, bgStyle, keepLoaded },
     );
     await commit();
     if (windowId != null) await switchTo(windowId, id);
@@ -74,6 +75,11 @@ const SETTING_KEYS = [
     "showTabCount",
     "tabCountCurrentOnly",
     "workspaceShape",
+    "idleUnloadMinutes",
+    "idleUnloadPinned",
+    "idleUnloadEverywhere",
+    "keepSites",
+    "keepAudible",
 ];
 
 export async function setSettings(partial) {
@@ -87,13 +93,26 @@ export async function setSettings(partial) {
         !isHexColor(clean.sidebarColor)
     )
         delete clean.sidebarColor;
-    for (const k of ["unloadOnLeave", "showTabCount", "tabCountCurrentOnly"])
+    for (const k of [
+        "unloadOnLeave",
+        "showTabCount",
+        "tabCountCurrentOnly",
+        "idleUnloadPinned",
+        "idleUnloadEverywhere",
+        "keepAudible",
+    ])
         if (k in clean) clean[k] = !!clean[k];
     if (
         "workspaceShape" in clean &&
         !["circle", "square"].includes(clean.workspaceShape)
     )
         delete clean.workspaceShape;
+    if ("idleUnloadMinutes" in clean) {
+        const m = Math.round(Number(clean.idleUnloadMinutes));
+        if (Number.isFinite(m) && m >= 0) clean.idleUnloadMinutes = Math.min(m, 10080); // up to a week
+        else delete clean.idleUnloadMinutes;
+    }
+    if ("keepSites" in clean) clean.keepSites = parseSites(clean.keepSites);
     state.settings = { ...state.settings, ...clean };
     await saveSettings(state.settings);
     notifyChanged();
@@ -146,6 +165,6 @@ export async function openEditor({ mode, id, windowId }) {
         windowId,
         "edit/edit.html?" + params,
         400,
-        mode === "delete" ? 260 : 540,
+        mode === "delete" ? 260 : 570,
     );
 }

@@ -7,7 +7,7 @@ import {
     tabsOfWs,
     notifyChanged,
 } from "./state.js";
-import { getTabWs, setTabWs, getWindowWs } from "./store.js";
+import { getTabWs, setTabWs, getWindowWs, getTabKeep } from "./store.js";
 import { applyVisibility, scheduleVisibility } from "./visibility.js";
 import { updateSuccession } from "./succession.js";
 import { setCurrent, discardWorkspace } from "./switcher.js";
@@ -37,13 +37,14 @@ export async function reconcile() {
         let ws = await getWindowWs(win.id);
         if (!knownWs(ws)) ws = firstWs();
         const values = await Promise.all(win.tabs.map((t) => getTabWs(t.id)));
+        const keeps = await Promise.all(win.tabs.map((t) => getTabKeep(t.id)));
         win.tabs.forEach((tab, i) => {
             let tws = values[i];
             if (!knownWs(tws)) {
                 tws = ws;
                 setTabWs(tab.id, tws);
             }
-            upsertTab(tab, tws);
+            upsertTab(tab, tws).keep = keeps[i];
         });
         // The active tab can't be hidden, so the window shows the active tab's workspace.
         const active = win.tabs.find((t) => t.active);
@@ -68,7 +69,8 @@ export async function onTabCreated(tab) {
         ws = state.windowWs.get(tab.windowId);
         setTabWs(tab.id, ws);
     }
-    upsertTab(tab, ws);
+    const entry = upsertTab(tab, ws);
+    entry.keep = await getTabKeep(tab.id); // restored and undo-closed tabs keep their mark
     if (tab.active && !tab.pinned && ws !== state.windowWs.get(tab.windowId))
         setCurrent(tab.windowId, ws);
     scheduleVisibility(tab.windowId);
@@ -85,8 +87,12 @@ async function workspaceIsEmpty(windowId, ws) {
 
 export async function onTabActivated({ tabId, previousTabId, windowId }) {
     if (!state.windowWs.has(windowId)) return;
+    const now = Date.now();
     for (const t of state.tabs.values())
-        if (t.windowId === windowId) t.active = false;
+        if (t.windowId === windowId && t.active) {
+            t.active = false;
+            t.lastAccessed = now; // last viewed just now: the idle timer counts from here
+        }
     const tab = state.tabs.get(tabId);
     if (!tab) return; // brand-new tab: onTabCreated handles it
     tab.active = true;
@@ -115,7 +121,7 @@ export async function onTabActivated({ tabId, previousTabId, windowId }) {
 export function onTabUpdated(tabId, change) {
     const t = state.tabs.get(tabId);
     if (!t) return;
-    for (const k of ["hidden", "pinned", "audible", "discarded"])
+    for (const k of ["hidden", "pinned", "audible", "discarded", "url"])
         if (k in change) t[k] = change[k];
     if ("pinned" in change) {
         scheduleVisibility(t.windowId);

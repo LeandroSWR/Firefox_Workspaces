@@ -99,6 +99,8 @@ function showEdit() {
     let circle = ws?.color ?? PALETTE[s.workspaces.length % PALETTE.length];
     let iconColor = ws ? iconColorOf(ws) : DEFAULT_ICON_COLOR;
     let bgStyle = isOutline(ws) ? "outline" : "fill";
+    const keepLoaded = $("keep-loaded");
+    keepLoaded.checked = !!ws?.keepLoaded;
     const styleButtons = [...document.querySelectorAll("#bg-style button")];
     for (const b of styleButtons)
         b.addEventListener("click", () => {
@@ -199,6 +201,7 @@ function showEdit() {
             color: circle,
             iconColor,
             bgStyle,
+            keepLoaded: keepLoaded.checked,
         };
         if (ws)
             await browser.runtime.sendMessage({

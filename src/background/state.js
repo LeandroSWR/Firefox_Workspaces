@@ -5,9 +5,10 @@ export const state = {
     workspaces: [],
     settings: { unloadOnLeave: true },
     importedSessions: [],
-    tabs: new Map(), // tabId -> { id, windowId, ws, hidden, pinned, audible, discarded, active, lastAccessed, claimed }
+    tabs: new Map(), // tabId -> { id, windowId, ws, url, hidden, pinned, audible, discarded, active, lastAccessed, claimed, keep }
     windowWs: new Map(), // windowId -> current workspace id (normal windows only)
     lastFocusedWindow: null,
+    wsLeftAt: new Map(), // workspace id -> when a window last switched away from it (idle unloading)
     stripAt: new Map(), // windowId -> { dx, dy, w }: where that window's strip is (see lib/dock.js)
 };
 
@@ -20,6 +21,7 @@ export function upsertTab(tab, ws) {
         id: tab.id,
         windowId: tab.windowId,
         ws,
+        url: tab.url || "",
         hidden: !!tab.hidden,
         pinned: !!tab.pinned,
         audible: !!tab.audible,
@@ -27,6 +29,7 @@ export function upsertTab(tab, ws) {
         active: !!tab.active,
         lastAccessed: tab.lastAccessed || 0,
         claimed: prev?.claimed || false,
+        keep: prev?.keep || false, // "Keep this tab loaded" (lib/unload.js)
     };
     state.tabs.set(tab.id, entry);
     return entry;

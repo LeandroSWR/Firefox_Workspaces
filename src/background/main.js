@@ -15,11 +15,12 @@ import {
     onWindowFocusChanged,
 } from "./events.js";
 import { switchTo, moveTabsTo, focusTab } from "./switcher.js";
-import { rebuildMenus, onMenuClicked } from "./menus.js";
+import { rebuildMenus, onMenuClicked, onMenuShown } from "./menus.js";
 import * as ops from "./ops.js";
 import { runImport } from "./import-run.js";
 import { exportBackup, runRestore } from "./backup-run.js";
 import { ImportError } from "../lib/importer.js";
+import { startIdleTimer } from "./idle.js";
 
 async function init() {
     Object.assign(state, await loadAll());
@@ -32,6 +33,7 @@ async function init() {
 }
 
 const ready = init();
+ready.then(startIdleTimer);
 
 // Events that arrive before reconcile finishes are queued (in order) behind `ready`.
 const after =
@@ -44,7 +46,7 @@ const after =
 browser.tabs.onCreated.addListener(after(onTabCreated));
 browser.tabs.onActivated.addListener(after(onTabActivated));
 browser.tabs.onUpdated.addListener(after(onTabUpdated), {
-    properties: ["hidden", "pinned", "audible", "discarded"],
+    properties: ["hidden", "pinned", "audible", "discarded", "url"],
 });
 browser.tabs.onRemoved.addListener(after(onTabRemoved));
 browser.tabs.onAttached.addListener(after(onTabAttached));
@@ -53,6 +55,7 @@ browser.windows.onCreated.addListener(after(onWindowCreated));
 browser.windows.onRemoved.addListener(after(onWindowRemoved));
 browser.windows.onFocusChanged.addListener(after(onWindowFocusChanged));
 browser.menus.onClicked.addListener(after(onMenuClicked));
+browser.menus.onShown.addListener(after(onMenuShown));
 
 browser.commands.onCommand.addListener(
     after(async (command) => {
@@ -79,10 +82,17 @@ const handlers = {
     listTabs: () => listTabs(),
     focusTab: ({ tabId }) => focusTab(tabId),
     openSearch: ({ windowId }) => ops.openSearch(windowId),
-    create: ({ windowId, name, icon, color, iconColor, bgStyle }) =>
-        ops.createWs(windowId, { name, icon, color, iconColor, bgStyle }),
-    update: ({ id, name, icon, color, iconColor, bgStyle }) =>
-        ops.updateWs(id, { name, icon, color, iconColor, bgStyle }),
+    create: ({ windowId, name, icon, color, iconColor, bgStyle, keepLoaded }) =>
+        ops.createWs(windowId, {
+            name,
+            icon,
+            color,
+            iconColor,
+            bgStyle,
+            keepLoaded,
+        }),
+    update: ({ id, name, icon, color, iconColor, bgStyle, keepLoaded }) =>
+        ops.updateWs(id, { name, icon, color, iconColor, bgStyle, keepLoaded }),
     reorder: ({ id, beforeId }) => ops.reorderWs(id, beforeId),
     delete: ({ id, mode, targetId }) => ops.deleteWs(id, { mode, targetId }),
     openEditor: (msg) => ops.openEditor(msg),

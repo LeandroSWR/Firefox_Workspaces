@@ -62,7 +62,7 @@ export function createWorkspace(list, name, id = makeId()) {
 export function updateWorkspace(
     list,
     id,
-    { name, icon, color, iconColor, bgStyle } = {},
+    { name, icon, color, iconColor, bgStyle, keepLoaded } = {},
 ) {
     return list.map((w) => {
         if (w.id !== id) return w;
@@ -76,6 +76,8 @@ export function updateWorkspace(
         };
         if (HEX.test(iconColor || "")) next.iconColor = iconColor; // absent stays absent (reads as white)
         if (BG_STYLES.includes(bgStyle)) next.bgStyle = bgStyle; // absent reads as 'fill'
+        if (keepLoaded === true) next.keepLoaded = true; // never unloaded by the add-on
+        else if (keepLoaded === false) delete next.keepLoaded;
         return next;
     });
 }
