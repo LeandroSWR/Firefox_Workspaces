@@ -11,6 +11,12 @@ normal tab bar on top showing only the current workspace's tabs.
   <img src="store/screenshots/3-options.png" alt="The options page" width="32%" />
 </p>
 
+## Install
+
+Get it from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/workspaces-strip/)
+(Firefox 140 or later, desktop only), then see [Slim strip setup](#slim-strip-setup) to make the
+sidebar a thin strip.
+
 ## Develop
 
 - Tests: `npm test` (Node 22+, no dependencies).
@@ -81,16 +87,6 @@ Planned, not built yet:
 - Compact or large tile size.
 - Dividers to group workspaces.
 - Choose whether pinned tabs show in every workspace or belong to one.
-
-## Permanent install (self-signed)
-
-Firefox only keeps signed add-ons installed. Mozilla signs private add-ons for free:
-
-1. Zip the **contents** of `src/` (manifest.json at the zip root).
-2. https://addons.mozilla.org/developers/ → **Submit a New Add-on** → **On your own**
-   (unlisted) → upload the zip. Signing is automatic and usually takes minutes.
-3. Download the signed `.xpi` and open it in Firefox to install.
-4. For each update, bump `version` in `src/manifest.json` and repeat.
 
 ## Credits
 
